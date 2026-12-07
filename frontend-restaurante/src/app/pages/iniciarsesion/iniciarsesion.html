@@ -1,0 +1,95 @@
+<section class="login-page">
+  <div class="login-card">
+    <div class="login-visual" aria-hidden="true">
+      <div class="login-visual-media"></div>
+    </div>
+
+    <div class="login-panel">
+      <div class="login-contenido">
+        <div class="login-marca">
+          <span
+            class="login-logo"
+            role="img"
+            aria-label="Gestión Restaurante"
+          ></span>
+        </div>
+
+        <h1 class="login-titulo">Iniciar sesión</h1>
+        <p class="login-subtitulo">Accede a tu cuenta para continuar</p>
+
+        <form class="login-formulario" (submit)="intentarIngresar($event)" novalidate>
+          <label class="login-campo">
+            <span class="login-campo-icono" aria-hidden="true">
+              <i class="bi bi-envelope"></i>
+            </span>
+            <input
+              type="text"
+              name="login"
+              autocomplete="username"
+              placeholder="Usuario"
+              aria-label="Usuario"
+              [value]="login()"
+              (input)="actualizarLogin($event)"
+            />
+          </label>
+
+          <label class="login-campo">
+            <span class="login-campo-icono" aria-hidden="true">
+              <i class="bi bi-lock"></i>
+            </span>
+            <input
+              type="password"
+              name="contrasena"
+              autocomplete="current-password"
+              placeholder="Contraseña"
+              aria-label="Contraseña"
+              [value]="contrasena()"
+              (input)="actualizarContrasena($event)"
+            />
+          </label>
+
+          <div class="login-opciones">
+            <label class="login-recordarme">
+              <input
+                type="checkbox"
+                name="recordarme"
+                [checked]="recordarme()"
+                (change)="alternarRecordarme($event)"
+              />
+              <span>Recordarme</span>
+            </label>
+
+            <button
+              type="button"
+              class="login-enlace"
+              title="Función disponible próximamente"
+              (click)="recuperarClave()"
+            >
+              ¿Olvidaste tu contraseña?
+            </button>
+          </div>
+
+          <button
+            type="submit"
+            class="login-boton"
+            title="La autenticación estará disponible próximamente"
+          >
+            <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+            <span>Ingresar</span>
+          </button>
+        </form>
+
+        <p class="login-pie">
+          <span>Gracias por ser parte de nuestra historia</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  @if (aviso()) {
+    <div class="login-aviso" role="status" aria-live="polite">
+      <i class="bi bi-info-circle" aria-hidden="true"></i>
+      <span>{{ aviso() }}</span>
+    </div>
+  }
+</section>

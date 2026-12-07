@@ -1,0 +1,32 @@
+<section class="estadisticas">
+  <header><span class="eyebrow">RESULTADOS DEL RESTAURANTE</span><h2>Estadísticas de ventas</h2><p>Pagos aprobados por fecha de cobro. Los ingresos y retiros de caja no se cuentan como ventas.</p></header>
+  <article class="panel filtros"><form (ngSubmit)="consultar()"><fieldset [disabled]="cargando()"><label>Desde<input type="date" name="desde" [(ngModel)]="desde" required /></label><label>Hasta<input type="date" name="hasta" [(ngModel)]="hasta" required /></label><button class="primario" type="submit">{{cargando()?'Consultando…':'Consultar'}}</button></fieldset></form><div class="rapidos"><button type="button" (click)="periodo(1)" [disabled]="cargando()">Hoy</button><button type="button" (click)="periodo(7)" [disabled]="cargando()">7 días</button><button type="button" (click)="periodo(30)" [disabled]="cargando()">30 días</button><span>Máximo 93 días · Hora de Perú</span></div></article>
+  @if(error()){<p class="error" role="alert">{{error()}}</p>}
+  @if(datos();as d){
+    <div class="metricas"><article class="panel"><span>Total cobrado</span><strong>{{d.total|currency:'PEN':'S/ '}}</strong></article><article class="panel"><span>Pedidos cobrados</span><strong>{{d.operaciones}}</strong></article><article class="panel"><span>Ticket promedio</span><strong>{{d.ticketPromedio|currency:'PEN':'S/ '}}</strong></article></div>
+    @if(d.operaciones===0){<article class="panel vacio"><h3>Sin pagos aprobados en este intervalo</h3><p>Selecciona otras fechas para consultar los cobros registrados.</p></article>}
+    @else {
+      <article class="panel"><div class="grafico-cabecera"><div><h3>Ventas por día</h3><p>{{d.desde|date:'dd/MM/yyyy'}} al {{d.hasta|date:'dd/MM/yyyy'}}</p></div><span class="leyenda"><i></i> Importe aprobado</span></div>
+        <div class="grafico-desplazable">
+        <svg class="barras-diarias" [attr.viewBox]="'0 0 '+anchoGrafico()+' 278'" [style.min-width.px]="anchoGrafico()" role="img" aria-label="Gráfico de barras de ventas por día; consulta la tabla para ver todos los importes">
+          @for(fraccion of [0,0.5,1];track fraccion){<line x1="100" [attr.x2]="anchoGrafico()-24" [attr.y1]="y(maximo()*fraccion)" [attr.y2]="y(maximo()*fraccion)" stroke="#e9e1d7" stroke-dasharray="4 4" /><text x="90" [attr.y]="y(maximo()*fraccion)+4" text-anchor="end" class="eje">{{(maximo()*fraccion)|currency:'PEN':'S/ ':'1.0-0'}}</text>}
+          @for(dia of d.dias;track dia.fecha;let i=$index){
+            <rect class="barra-dia" [attr.x]="x(i)-anchoBarra()/2" [attr.y]="y(dia.total)" [attr.width]="anchoBarra()" [attr.height]="222-y(dia.total)" rx="4"><title>{{dia.fecha}} · {{dia.total|currency:'PEN':'S/ '}} · {{dia.operaciones}} cobros</title></rect>
+            @if(d.dias.length<=14){<text [attr.x]="x(i)" [attr.y]="y(dia.total)-10" text-anchor="middle" class="valor-barra">{{dia.total|currency:'PEN':'S/ ':'1.0-2'}}</text>}
+            @if(etiqueta(i)){<text [attr.x]="x(i)" y="251" text-anchor="middle" class="eje">{{dia.fecha|date:'dd/MM'}}</text>}
+          }
+        </svg>
+        </div>
+        <p class="ayuda">Cada barra muestra lo cobrado en un día. En intervalos largos puedes desplazar el gráfico y consultar el detalle diario.</p>
+      </article>
+      <div class="columnas"><article class="panel"><h3>Distribución del cobro</h3><p class="ayuda">El pago mixto reparte su importe entre efectivo e Izipay, sin duplicar el total.</p>
+        <div class="barra-total" aria-hidden="true">@for(m of d.medios;track m.nombre;let i=$index){<span [style.width.%]="porcentaje(m.monto)" [class]="'color-'+i"></span>}</div>
+        @for(m of d.medios;track m.nombre;let i=$index){<div class="medio"><span><i [class]="'color-'+i"></i>{{m.nombre}}</span><strong>{{m.monto|currency:'PEN':'S/ '}}</strong><small>{{porcentaje(m.monto)}}% · {{m.operaciones}} usos</small></div>}
+        <p class="ayuda">Un pedido mixto utiliza dos medios, pero cuenta como un solo pedido cobrado.</p>
+      </article><article class="panel"><h3>Productos más vendidos</h3><p class="ayuda">Unidades de pedidos con pago aprobado. Hasta diez productos.</p>
+        @for(p of d.productos;track p.nombre){<div class="producto"><div><span>{{p.nombre}}</span><strong>{{p.cantidad}} uds.</strong></div><div class="barra-producto"><span [style.width.%]="p.cantidad/maxProducto()*100"></span></div><small>{{p.importe|currency:'PEN':'S/ '}}</small></div>}
+      </article></div>
+      <article class="panel"><details><summary>Ver detalle diario de los gráficos</summary><div class="tabla"><table><thead><tr><th>Fecha</th><th class="numero">Pedidos cobrados</th><th class="numero">Importe</th></tr></thead><tbody>@for(dia of d.dias;track dia.fecha){<tr><td>{{dia.fecha|date:'dd/MM/yyyy'}}</td><td class="numero">{{dia.operaciones}}</td><td class="numero">{{dia.total|currency:'PEN':'S/ '}}</td></tr>}</tbody></table></div></details></article>
+    }
+  } @else if(cargando()){<p role="status">Cargando estadísticas…</p>}
+</section>

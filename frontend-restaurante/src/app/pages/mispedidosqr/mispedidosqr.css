@@ -1,0 +1,11 @@
+.pedido-propio { margin: 20px 0; padding: 16px; border: 1px solid #ded0c2; border-radius: 12px; background: #fffdf9; }
+.pedido-cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.pedido-cabecera h2 { margin: 0; font-size: 1.1rem; font-weight: 700; }
+.estado-pedido { padding: 4px 8px; border-radius: 999px; background: #eee4d7; color: #594434; font-size: .8rem; }
+.lineas-pedido { margin: 14px 0; padding: 0; list-style: none; }
+.lineas-pedido li, .total-pedido { display: flex; justify-content: space-between; gap: 12px; }
+.lineas-pedido li { padding: 8px 0; border-bottom: 1px solid #eee6dc; font-size: .9rem; }
+.lineas-pedido strong { white-space: nowrap; }
+.total-pedido { margin: 12px 0; font-weight: 600; }
+.ver-estado { display: block; padding: 8px 0; color: #594434; font-weight: 600; }
+.sin-pedidos { margin: 24px 0; padding: 16px; border-radius: 10px; background: #f8f2ea; }

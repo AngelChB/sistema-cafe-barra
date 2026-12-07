@@ -1,0 +1,362 @@
+<header class="page-header cabecera-cafe">
+  <div>
+    <h1>COBRANZA</h1>
+    <p>Consulta las cuentas por mesa y los pagos registrados.</p>
+  </div>
+</header>
+<nav class="secciones-cobranza" aria-label="Secciones de Cobranza">
+  <button type="button" [class.activa]="seccion()==='cobros'" [attr.aria-pressed]="seccion()==='cobros'" (click)="seccion.set('cobros')">Cobros</button>
+  <button type="button" [class.activa]="seccion()==='caja'" [attr.aria-pressed]="seccion()==='caja'" (click)="seccion.set('caja')">Caja y turnos</button>
+  <button type="button" [class.activa]="seccion()==='estadisticas'" [attr.aria-pressed]="seccion()==='estadisticas'" (click)="seccion.set('estadisticas')">Estadísticas</button>
+</nav>
+@if(seccion()==='caja'){<div class="contenido"><app-caja /></div>}
+@else if(seccion()==='estadisticas'){<div class="contenido"><app-estadisticas /></div>}
+@else {
+
+
+<section class="contenido">
+  @if (detalle(); as seleccion) {
+    <button type="button" class="boton-secundario mb-3" [disabled]="registrandoPago() || cargandoComprobante()" (click)="volverALista()">
+      <i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a pendientes
+    </button>
+
+    <article class="panel" aria-labelledby="titulo-detalle">
+      <h2 id="titulo-detalle">{{ seleccion.pedido.cuenta != null ? 'Cuenta' : 'Detalle del pedido' }} {{ referencia(seleccion.pedido) }}</h2>
+
+      <dl class="datos-pedido">
+        <div><dt>Fecha y hora</dt><dd>{{ fecha(seleccion.pedido.fecha) }}</dd></div>
+        <div><dt>Cliente</dt><dd>{{ cliente(seleccion.pedido) }}</dd></div>
+        <div><dt>Mesa</dt><dd>{{ mesa(seleccion.pedido) }}</dd></div>
+        <div><dt>Origen</dt><dd>{{ origen(seleccion.pedido) }}</dd></div>
+      </dl>
+
+      <div class="tabla-contenedor">
+        <table aria-label="Productos del pedido">
+          <thead>
+            <tr>
+              <th scope="col">Producto</th>
+              <th scope="col" class="numero">Cantidad</th>
+              <th scope="col" class="numero">Precio unitario</th>
+              <th scope="col" class="numero">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (linea of seleccion.lineas; track linea.iddetalle) {
+              <tr>
+                <td>
+                  <div class="producto-detalle">
+                    <span class="imagen-producto" aria-hidden="true">
+                      @if (linea.urlimg; as rutaImagen) {
+                        <img [src]="rutaImagen" alt="" loading="lazy" (error)="foto.hidden = true" #foto />
+                      }
+                    </span>
+                    <div>
+                      {{ linea.producto || 'Producto' }}
+                      @if (linea.observacion) {
+                        <small class="observacion">{{ linea.observacion }}</small>
+                      }
+                    </div>
+                  </div>
+                </td>
+                <td class="numero">{{ linea.cantidad }}</td>
+                <td class="numero">{{ importe(linea.precioUnitario) }}</td>
+                <td class="numero">{{ importe(linea.subtotal) }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="4">Este pedido no tiene productos registrados.</td></tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr><th scope="row" colspan="3" class="numero">Total</th>
+              <td class="numero"><strong>{{ importe(seleccion.pedido.total) }}</strong></td></tr>
+          </tfoot>
+        </table>
+      </div>
+    </article>
+
+    <article class="panel panel-pago" aria-labelledby="titulo-pago">
+      <h2 id="titulo-pago">Cobrar cuenta</h2>
+      @if (pago(); as confirmacion) {
+        <div class="confirmacion-pago" role="status">
+          <strong><i class="bi bi-check-circle" aria-hidden="true"></i> ¡Pago registrado correctamente!</strong>
+          <span>Pedido pagado</span>
+          <span>Monto: {{ importe(confirmacion.monto) }}</span>
+          @if (confirmacion.metodo === 'MIXTO') {
+            <span>Efectivo: {{ importe(confirmacion.efectivo ?? 0) }}</span>
+            <span>Izipay: {{ importe(confirmacion.izipay ?? 0) }}</span>
+            <span>Vuelto: {{ importe(confirmacion.vuelto) }}</span>
+          }
+          @if (confirmacion.metodo === 'EFECTIVO') {
+            <span>Vuelto: {{ importe(confirmacion.vuelto) }}</span>
+          }
+        </div>
+        <div class="acciones-pago mt-3">
+          <button type="button" class="boton-secundario"
+            [disabled]="cargandoComprobante()" (click)="abrirComprobante(confirmacion, $event)">
+            <i class="bi bi-receipt" aria-hidden="true"></i>
+            {{ cargandoComprobante() ? 'Abriendo…' : 'Ver comprobante' }}
+          </button>
+        </div>
+        @if (errorComprobante()) {
+          <p class="error mt-2" role="alert">{{ errorComprobante() }}</p>
+        }
+      } @else {
+        <form (submit)="registrarPago($event)">
+          <fieldset [disabled]="registrandoPago()">
+            <legend>Método de pago</legend>
+            <div class="metodos-pago">
+              @for (opcion of metodos; track opcion.valor) {
+                <label class="metodo-pago" [class.seleccionado]="metodo() === opcion.valor">
+                  <input type="radio" name="metodoPago" [value]="opcion.valor"
+                    [checked]="metodo() === opcion.valor" (change)="metodo.set(opcion.valor)" />
+                  {{ opcion.etiqueta }}
+                </label>
+              }
+            </div>
+
+            <div class="importes-pago">
+              <div>
+                <span class="etiqueta-pago">Monto a pagar</span>
+                <strong class="valor-pago">{{ importe(seleccion.pedido.total) }}</strong>
+              </div>
+              @if (metodo() === 'EFECTIVO') {
+                <div>
+                  <label for="monto-recibido" class="etiqueta-pago">Monto recibido</label>
+                  <input id="monto-recibido" class="entrada-pago" type="text" inputmode="decimal"
+                    autocomplete="off" #monto [value]="recibido()" (input)="recibido.set(monto.value)" />
+                </div>
+                <div>
+                  <span class="etiqueta-pago">Vuelto</span>
+                  <output class="valor-pago" for="monto-recibido">{{ vuelto() === null ? '—' : importe(vuelto()!) }}</output>
+                </div>
+              }
+            </div>
+            @if (metodo() === 'EFECTIVO' && recibido().trim() && vuelto() === null) {
+              <p class="error" role="status">Ingresa un monto que cubra el total, con hasta dos decimales.</p>
+            }
+          </fieldset>
+          @if (errorPago()) {
+            <p class="error" role="alert">{{ errorPago() }}</p>
+          }
+          <div class="acciones-pago">
+            <button type="submit" class="boton-primario" [hidden]="(metodo() === 'IZIPAY' || metodo() === 'MIXTO')" [disabled]="!puedeRegistrar()">
+              <i class="bi bi-check-circle" aria-hidden="true"></i>
+              {{ registrandoPago() ? 'Registrando…' : 'Registrar pago' }}
+            </button>
+          </div>
+        </form>
+        @if ((metodo() === 'IZIPAY' || metodo() === 'MIXTO')) {
+          <app-pago-izipay [idpedido]="seleccion.pedido.idpedido" [mixto]="metodo() === 'MIXTO'" (confirmado)="confirmarPagoIzipay($event)" />
+        }
+      }
+    </article>
+  } @else {
+    <article class="panel" aria-labelledby="titulo-lista-cobranza">
+      <div class="vistas-cobranza" role="group" aria-label="Vista de Cobranza">
+        <button type="button" class="boton-secundario" [attr.aria-pressed]="vista() === 'pendientes'"
+          [disabled]="cargando() || detalleEnCarga() !== null || cargandoComprobante()"
+          (click)="cambiarVista('pendientes')">Pendientes</button>
+        <button type="button" class="boton-secundario" [attr.aria-pressed]="vista() === 'pagados'"
+          [disabled]="cargando() || detalleEnCarga() !== null || cargandoComprobante()"
+          (click)="cambiarVista('pagados')">Pagados</button>
+      </div>
+      <div class="panel-cabecera">
+        <h2 id="titulo-lista-cobranza">{{ vista() === 'pendientes' ? 'Pedidos pendientes de pago' : 'Pedidos pagados' }}</h2>
+        <label class="buscador">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input #consulta type="search" [value]="busqueda()" (input)="busqueda.set(consulta.value)"
+            placeholder="Buscar por código, cliente o mesa"
+            aria-label="Buscar por código, cliente o mesa" />
+        </label>
+      </div>
+
+      @if (errorDetalle()) {
+        <p class="error" role="alert">{{ errorDetalle() }}</p>
+      }
+
+      @if (errorComprobante()) {
+        <p class="error" role="alert">{{ errorComprobante() }}</p>
+      }
+
+      @if (cargando()) {
+        <p class="estado-lista" role="status">Cargando pedidos…</p>
+      } @else if (errorLista()) {
+        <p class="error" role="alert">{{ errorLista() }}</p>
+        <button type="button" class="boton-secundario" (click)="cargarLista()">Reintentar</button>
+      } @else if (vista() === 'pagados') {
+        @if (pagadosFiltrados().length === 0) {
+          <p class="estado-lista" role="status">
+            {{ busqueda().trim() ? 'No hay pedidos pagados que coincidan con la búsqueda.' : 'No hay pagos aprobados registrados.' }}
+          </p>
+        } @else {
+          <div class="tabla-contenedor">
+            <table aria-label="Pedidos pagados">
+              <thead>
+                <tr>
+                  <th scope="col">Código</th>
+                  <th scope="col">Fecha de pago</th>
+                  <th scope="col">Cliente</th>
+                  <th scope="col">Mesa</th>
+                  <th scope="col">Método</th>
+                  <th scope="col" class="numero">Total pagado</th>
+                  <th scope="col" class="numero">Comprobante</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (pago of pagadosFiltrados(); track pago.idpago) {
+                  <tr>
+                    <th scope="row">{{ referencia(pago) }}</th>
+                    <td>{{ fecha(pago.fechaPago) }}</td>
+                    <td>{{ cliente(pago) }}</td>
+                    <td>{{ mesa(pago) }}</td>
+                    <td>{{ metodoTexto(pago.metodoPago) }}</td>
+                    <td class="numero"><strong>{{ importe(pago.totalPagado) }}</strong></td>
+                    <td class="numero">
+                      <button type="button" class="boton-secundario" [disabled]="cargandoComprobante()"
+                        [attr.aria-label]="'Ver comprobante del pedido ' + codigo(pago.idpedido)"
+                        (click)="abrirComprobante(pago, $event)">
+                        <i class="bi bi-receipt" aria-hidden="true"></i> Ver comprobante
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      } @else if (pedidosFiltrados().length === 0) {
+        <p class="estado-lista" role="status">
+          {{ busqueda().trim() ? 'No hay pedidos que coincidan con la búsqueda.' : 'No hay cuentas listas para cobrar. Todos sus pedidos deben estar entregados.' }}
+        </p>
+      } @else {
+        <div class="tabla-contenedor">
+          <table aria-label="Pedidos pendientes de pago">
+            <thead>
+              <tr>
+                <th scope="col">Código</th>
+                <th scope="col">Fecha y hora</th>
+                <th scope="col">Cliente</th>
+                <th scope="col">Mesa</th>
+                <th scope="col">Origen</th>
+                <th scope="col" class="numero">Total</th>
+                <th scope="col" class="numero">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (pedido of pedidosFiltrados(); track pedido.idpedido) {
+                <tr>
+                  <th scope="row">{{ referencia(pedido) }}</th>
+                  <td>{{ fecha(pedido.fecha) }}</td>
+                  <td>{{ cliente(pedido) }}</td>
+                  <td>{{ mesa(pedido) }}</td>
+                  <td>{{ origen(pedido) }}</td>
+                  <td class="numero"><strong>{{ importe(pedido.total) }}</strong></td>
+                  <td class="numero">
+                    <button type="button" class="boton-primario" [disabled]="detalleEnCarga() !== null"
+                      [attr.aria-label]="'Ver detalle del pedido ' + codigo(pedido.idpedido)"
+                      (click)="verDetalle(pedido.idpedido)">
+                      {{ detalleEnCarga() === pedido.idpedido ? 'Cargando…' : 'Ver detalle' }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </article>
+  }
+</section>
+
+<dialog #dialogoComprobante class="dialogo-comprobante" aria-labelledby="titulo-comprobante"
+  (close)="alCerrarComprobante()">
+  @if (comprobante(); as recibo) {
+    <div class="barra-comprobante">
+      <button type="button" class="boton-secundario" aria-label="Cerrar comprobante"
+        (click)="dialogoComprobante.close()" autofocus>
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <article class="comprobante-impreso">
+      <header class="comprobante-cabecera">
+        <img class="marca-comprobante" src="assets/logo-gestion-restaurante.png" alt="Gestión Restaurante" />
+        <p class="comprobante-negocio">GESTIÓN RESTAURANTE</p>
+        <p class="comprobante-ruc">RUC: 00000000000 <span>· Demostración</span></p>
+        <div class="comprobante-documento">
+          <h2 id="titulo-comprobante">Comprobante interno de pago</h2>
+          <p class="comprobante-numero">CI-{{ recibo.idpago.toString().padStart(6, '0') }}</p>
+          <p class="comprobante-aviso">Sin validez tributaria</p>
+        </div>
+      </header>
+
+      <dl class="datos-comprobante comprobante-seccion">
+        <div><dt>Fecha de pago</dt><dd>{{ recibo.fechaPago | date:'dd/MM/yyyy' }}</dd></div>
+        <div><dt>Hora</dt><dd>{{ recibo.fechaPago | date:'HH:mm' }}</dd></div>
+        <div><dt>Moneda</dt><dd>Soles (PEN)</dd></div>
+      </dl>
+
+      <dl class="datos-comprobante comprobante-seccion">
+        <div><dt>Cliente</dt><dd>{{ cliente(recibo.detalle.pedido) }}</dd></div>
+        @if (recibo.detalle.pedido.cuenta != null) {
+          <div><dt>Cuenta</dt><dd>{{ referencia(recibo.detalle.pedido) }}</dd></div>
+          <div><dt>Pedidos</dt><dd>{{ pedidosCuenta(recibo.detalle.pedido) }}</dd></div>
+        } @else {
+          <div><dt>Pedido</dt><dd>{{ codigo(recibo.detalle.pedido.idpedido) }}</dd></div>
+        }
+        @if (recibo.detalle.pedido.mesa != null) {
+          <div><dt>Mesa</dt><dd>{{ recibo.detalle.pedido.mesa }}</dd></div>
+        }
+      </dl>
+
+      <table class="tabla-comprobante" aria-label="Productos del comprobante">
+        <thead>
+          <tr>
+            <th scope="col" class="cantidad-comprobante">Cant.</th>
+            <th scope="col">Descripción</th>
+            <th scope="col" class="numero">P. unit.</th>
+            <th scope="col" class="numero">Importe</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (linea of recibo.detalle.lineas; track linea.iddetalle) {
+            <tr>
+              <td class="cantidad-comprobante">{{ linea.cantidad }}</td>
+              <td>{{ linea.producto || 'Producto' }}
+                @if (linea.observacion) { <small class="observacion-comprobante">{{ linea.observacion }}</small> }
+              </td>
+              <td class="numero">{{ importe(linea.precioUnitario) }}</td>
+              <td class="numero">{{ importe(linea.subtotal) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <div class="comprobante-total" role="group" aria-label="Total pagado">
+        <span>Importe total</span><strong>{{ importe(recibo.totalPagado) }}</strong>
+      </div>
+
+      <dl class="datos-comprobante comprobante-pago comprobante-seccion">
+        <div><dt>Forma de pago</dt><dd>{{ metodoTexto(recibo.metodoPago) }}</dd></div>
+        @if (recibo.metodoPago === 'MIXTO') {
+          <div><dt>Efectivo</dt><dd>{{ importe(recibo.efectivo ?? 0) }}</dd></div>
+          <div><dt>Izipay</dt><dd>{{ importe(recibo.izipay ?? 0) }}</dd></div>
+          <div><dt>Vuelto</dt><dd>{{ importe(recibo.vuelto ?? 0) }}</dd></div>
+        }
+      </dl>
+
+      <footer class="comprobante-pie">
+        <p class="comprobante-gracias">¡Gracias por tu visita!</p>
+        <p>Será un gusto atenderte nuevamente.</p>
+        <p class="comprobante-leyenda">Documento de demostración<br />Sin validez tributaria · No es una boleta electrónica</p>
+      </footer>
+    </article>
+
+    <div class="acciones-pago mt-3">
+      <button type="button" class="boton-primario" (click)="imprimirComprobante()">
+        <i class="bi bi-printer" aria-hidden="true"></i> Imprimir comprobante
+      </button>
+    </div>
+  }
+</dialog>
+
+}

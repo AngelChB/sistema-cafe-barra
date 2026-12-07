@@ -1,0 +1,30 @@
+<section class="cancelaciones-panel">
+  <div class="cabecera"><div><h2>Cancelaciones</h2><p>Revisa solicitudes, productos preparados y el historial.</p></div><button type="button" class="btn btn-outline-secondary" [disabled]="cargando()||ocupado()" (click)="cargar()">Actualizar</button></div>
+  <label>Mostrar <select [value]="filtro()" (change)="filtro.set($any($event.target).value)"><option value="pendientes">Pendientes de resolver</option><option value="todos">Todo el historial</option></select></label>
+  @if(error()){<p class="alert alert-danger mt-3" role="alert">{{error()}}</p>}
+  @if(cargando()&&!registros().length){<p role="status">Cargando…</p>}
+  @for(r of visibles();track r.id){
+    <article class="registro">
+      <div class="cabecera"><h3>Pedido #{{r.idpedido}} · {{r.mesa ? 'Mesa '+r.mesa : 'Sin mesa'}}</h3><span class="badge text-bg-light">{{r.estado==='SOLICITADA'?'Esperando autorización':r.estado==='CANCELADA'?'Cancelado':'Rechazado'}}</span></div>
+      <p>{{r.cliente}} · Estado al solicitar: {{r.estadoAnterior.replaceAll('_',' ')}}</p>
+      <p><strong>Motivo:</strong> {{r.motivo}}</p><p class="detalle">Solicitó {{r.solicitadoPor}} · {{r.fecha|date:'dd/MM/yyyy HH:mm'}}</p>
+      @if(r.resuelto){<p class="detalle">Resolvió {{r.resueltoPor}} · {{r.resuelto|date:'dd/MM/yyyy HH:mm'}} · {{r.nota}}</p>}
+      <ul>@for(p of r.productos;track p.iddetalle){<li>{{p.cantidad}} × {{p.producto}} @if(p.preparados!==null){ — Preparados sin vender: {{p.preparados}}}</li>}</ul>
+      @if(r.estado==='CANCELADA'&&preparado(r)>0){<p>Valor de venta de lo preparado sin vender: <strong>S/ {{preparado(r)|number:'1.2-2'}}</strong>. No representa el costo de los insumos.</p>}
+      <div class="acciones">
+        @if(r.evidencia){<button type="button" class="btn btn-outline-secondary" (click)="verFoto(r)">Ver foto adjunta</button>}
+        @if(admin()&&r.estado==='SOLICITADA'){<button type="button" class="btn btn-danger" [disabled]="ocupado()" (click)="seleccionar(r,'aprobar')">Autorizar cancelación</button><button type="button" class="btn btn-outline-secondary" [disabled]="ocupado()" (click)="seleccionar(r,'rechazar')">Rechazar solicitud</button>}
+      </div>
+    </article>
+  }@empty{<p class="mt-3">No hay cancelaciones para este filtro.</p>}
+  @if(seleccionado();as r){
+    <div class="fondo-modal"><section class="dialogo" role="dialog" aria-modal="true" aria-labelledby="decision-titulo">
+      <h3 id="decision-titulo">{{accion()==='aprobar'?'Autorizar cancelación':'Rechazar solicitud'}} · #{{r.idpedido}}</h3><p>{{r.motivo}}</p>
+      @if(accion()==='aprobar'){<p>Confirma con Cocina cuántas unidades quedaron preparadas sin vender.</p>@for(p of r.productos;track p.iddetalle){<label>{{p.producto}} (de {{p.cantidad}})<input type="number" min="0" [max]="p.cantidad" step="1" [value]="cantidades()[p.iddetalle]" (input)="cantidad(p.iddetalle,$any($event.target).value)" required></label>}}
+      <label>Observación del administrador<textarea [value]="nota()" maxlength="500" (input)="nota.set($any($event.target).value)" required></textarea></label>
+      @if(error()){<p class="alert alert-danger" role="alert">{{error()}}</p>}
+      <div class="acciones"><button class="btn btn-outline-secondary" [disabled]="ocupado()" (click)="seleccionado.set(null)">Volver</button><button class="btn btn-danger" [disabled]="!valido()" (click)="guardar()">{{ocupado()?'Guardando…':'Confirmar'}}</button></div>
+    </section></div>
+  }
+  @if(foto()){<div class="fondo-modal"><section class="dialogo" role="dialog" aria-modal="true" aria-label="Foto de evidencia"><button class="btn btn-outline-secondary mb-3" (click)="cerrarFoto()">Cerrar foto</button><img [src]="foto()" alt="Evidencia adjunta a la cancelación"></section></div>}
+</section>

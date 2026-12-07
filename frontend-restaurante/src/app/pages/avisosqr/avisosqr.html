@@ -1,0 +1,23 @@
+@if (destinatario() !== null) {
+  <section class="avisos-qr" aria-label="Notificaciones de pedidos QR">
+    <a class="contador-qr" routerLink="/seguimiento" [queryParams]="{ estado: 'POR_CONFIRMAR' }"
+      (click)="cerrarAviso()" [class.sin-conexion]="error()"
+      [attr.aria-label]="error() ? 'No se pudieron consultar los pedidos QR. Reintentando automáticamente.' : 'Ver pedidos QR por confirmar: ' + cantidad()">
+      <i class="bi bi-bell" aria-hidden="true"></i>
+      <span>Pedidos QR</span>
+      <strong aria-live="polite">{{ error() ? '—' : cargando() ? '…' : cantidad() }}</strong>
+    </a>
+    @if (aviso().length) {
+      <div class="aviso-qr" role="status" aria-live="polite" aria-atomic="true">
+        <button type="button" class="cerrar-aviso" aria-label="Cerrar notificación" (click)="cerrarAviso()">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+        <strong>{{ aviso().length === 1 ? 'Nuevo pedido QR' : aviso().length + ' nuevos pedidos QR' }}</strong>
+        <p>{{ mesasAviso() }} · Pendiente{{ aviso().length === 1 ? '' : 's' }} de confirmación</p>
+        <a class="ver-pedido" routerLink="/seguimiento" [queryParams]="{ estado: 'POR_CONFIRMAR' }" (click)="cerrarAviso()">
+          {{ aviso().length === 1 ? 'Ver pedido' : 'Ver pedidos' }} <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </a>
+      </div>
+    }
+  </section>
+}

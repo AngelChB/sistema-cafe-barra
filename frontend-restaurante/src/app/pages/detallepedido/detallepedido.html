@@ -1,0 +1,227 @@
+<div class="registro-pedido">
+  <header class="registro-cabecera">
+    <h2 id="detallePedidoTitle">DETALLE DE REGISTRO DE PEDIDO</h2>
+    <button
+      type="button"
+      class="registro-cerrar"
+      aria-label="Cerrar detalle de registro"
+      [disabled]="guardando()"
+      (click)="cerrar()"
+    >
+      <i class="bi bi-x-lg" aria-hidden="true"></i>
+    </button>
+  </header>
+
+  <div class="registro-cuerpo">
+    <section class="registro-info" aria-labelledby="registroInfoTitle">
+      <h3 id="registroInfoTitle">INFORMACIÓN DEL PEDIDO</h3>
+
+      <div class="registro-meta">
+        <span>
+          <i class="bi bi-receipt" aria-hidden="true"></i>
+          <strong>Pedido nuevo</strong>
+        </span>
+        <span>
+          <i class="bi bi-calendar3" aria-hidden="true"></i>
+          {{ formatearFecha() }} · {{ formatearHora() }}
+        </span>
+      </div>
+
+      <div class="registro-campos">
+        <div class="registro-campo registro-campo-mesa">
+          <span>
+            <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i>
+            Mesa:
+          </span>
+          <select
+            [value]="mesaSeleccionada() ?? ''"
+            [disabled]="cargandoMesas() || guardando() || errorMesas() !== null"
+            (change)="seleccionarMesa($event)"
+            aria-label="Mesa"
+            aria-required="true"
+          >
+            <option value="" disabled>
+              {{
+                cargandoMesas()
+                  ? 'Cargando mesas...'
+                  : errorMesas()
+                    ? 'Mesas no disponibles'
+                    : mesas().length === 0
+                      ? 'No hay mesas registradas'
+                      : 'Selecciona una mesa'
+              }}
+            </option>
+            <option
+              *ngFor="let mesa of mesas()"
+              [value]="mesa.idmesa"
+            >
+              Mesa {{ mesa.numero
+              }}{{ esMesaLibre(mesa) ? ' - Libre' : ' - Ocupada: agregar otro pedido' }}
+            </option>
+          </select>
+        </div>
+
+        <div class="registro-campo">
+          <span>
+            <i class="bi bi-person" aria-hidden="true"></i>
+            Cliente:
+          </span>
+          <input
+            id="registroCliente"
+            maxlength="45"
+            type="text"
+            autocomplete="off"
+            [value]="clienteExistente()?.nombre ?? nombreCliente()"
+            [disabled]="clienteExistente() !== null || buscandoCliente() || guardando()"
+            [placeholder]="
+              dni().length === 0 && !telefonoIngresado()
+                ? 'Nombre del cliente (opcional)'
+                : 'Nombre del cliente'
+            "
+            [attr.aria-required]="nombreRequerido()"
+            (input)="actualizarNombreCliente($event)"
+            aria-label="Cliente"
+          />
+        </div>
+
+        <div class="registro-campo">
+          <span>
+            <i class="bi bi-card-text" aria-hidden="true"></i>
+            DNI:
+          </span>
+          <input
+            id="registroDni"
+            type="text"
+            inputmode="numeric"
+            maxlength="8"
+            autocomplete="off"
+            [value]="dni()"
+            [disabled]="guardando()"
+            [attr.aria-invalid]="dni().length > 0 && dni().length !== 8 ? 'true' : null"
+            aria-describedby="registroClienteAyuda"
+            (input)="actualizarDni($event)"
+            aria-label="DNI"
+          />
+        </div>
+
+        <div class="registro-campo registro-campo-telefono">
+          <span>
+            <i class="bi bi-telephone" aria-hidden="true"></i>
+            Teléfono (opcional):
+          </span>
+          <input
+            id="registroTelefono"
+            type="tel"
+            autocomplete="off"
+            [value]="telefonoCliente()"
+            [disabled]="clienteExistente() !== null || buscandoCliente() || guardando()"
+            (input)="actualizarTelefonoCliente($event)"
+            aria-label="Teléfono del cliente"
+          />
+        </div>
+      </div>
+
+      <p class="registro-ayuda">
+        Si eliges una mesa ocupada, este será otro pedido para esa misma mesa.
+      </p>
+
+      <p
+        id="registroClienteAyuda"
+        class="registro-ayuda"
+        aria-live="polite"
+        *ngIf="mensajeCliente()"
+      >
+        {{ mensajeCliente() }}
+      </p>
+
+      <p class="registro-error" *ngIf="errorCliente()" role="alert" aria-live="polite">
+        {{ errorCliente() }}
+      </p>
+
+      <p class="registro-error" *ngIf="errorMesas()" role="alert" aria-live="polite">
+        {{ errorMesas() }}
+      </p>
+
+      <p
+        class="registro-error"
+        *ngIf="!cargandoMesas() && !errorMesas() && mesas().length === 0"
+        role="alert"
+      >
+        No hay mesas registradas para registrar el pedido.
+      </p>
+    </section>
+
+    <section class="registro-resumen" aria-labelledby="registroResumenTitle">
+      <h3 id="registroResumenTitle">RESUMEN DEL PEDIDO</h3>
+
+      <div class="registro-tabla-wrapper">
+        <table class="registro-tabla">
+          <thead>
+            <tr>
+              <th>Cantidad</th>
+              <th>Nombre</th>
+              <th>Precio unitario</th>
+              <th>Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of items">
+              <td>{{ item.cantidad }}</td>
+              <td>{{ item.producto.nombre }}</td>
+              <td>{{ formatearPrecio(item.producto.precio) }}</td>
+              <td>{{ formatearPrecio(item.subtotal) }}</td>
+            </tr>
+            <tr *ngIf="items.length === 0">
+              <td colspan="4" class="registro-vacio">Aún no hay platos en este pedido.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="registro-total">
+        <span>
+          Total del pedido:
+          <small>
+            {{ totalArticulos }} {{ totalArticulos === 1 ? 'artículo' : 'artículos' }}
+          </small>
+        </span>
+        <strong>{{ formatearPrecio(totalPrecio) }}</strong>
+      </div>
+
+      <p class="registro-error" *ngIf="idEstadoPendiente === null" role="alert">
+        No se encontró el estado PENDIENTE. No es posible registrar el pedido.
+      </p>
+
+      <p class="registro-error" *ngIf="errorGuardado()" role="alert" aria-live="polite">
+        {{ errorGuardado() }}
+      </p>
+    </section>
+
+    <footer class="registro-acciones">
+      <button
+        type="button"
+        class="btn-cancelar-pedido"
+        [disabled]="guardando()"
+        (click)="cancelar()"
+      >
+        Cancelar Pedido
+      </button>
+      <button
+        type="button"
+        class="btn-confirmar-pedido"
+        [disabled]="!puedeConfirmar"
+        [attr.aria-disabled]="!puedeConfirmar"
+        [attr.aria-busy]="guardando()"
+        title="Registrar pedido y enviarlo a cocina"
+        (click)="confirmar()"
+      >
+        <i
+          class="bi"
+          [ngClass]="guardando() ? 'bi-hourglass-split' : 'bi-bell'"
+          aria-hidden="true"
+        ></i>
+        <span>{{ guardando() ? 'Registrando...' : 'Confirmar y Enviar a Cocina' }}</span>
+      </button>
+    </footer>
+  </div>
+</div>

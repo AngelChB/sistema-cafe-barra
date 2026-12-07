@@ -1,0 +1,390 @@
+<header class="page-header cabecera-cafe">
+  <div class="header-copy">
+    <h1>SEGUIMIENTO DE PEDIDOS</h1>
+    <p>Confirma las solicitudes QR y consulta el avance de los pedidos.</p>
+  </div>
+</header>
+
+<main class="seguimiento-layout">
+  <div class="mb-3"><button type="button" class="btn btn-outline-secondary" (click)="mostrarCancelaciones.set(!mostrarCancelaciones())">{{mostrarCancelaciones() ? 'Ocultar cancelaciones' : 'Cancelaciones'}}</button></div>
+  @if(mostrarCancelaciones()){<app-cancelaciones (cambio)="cargarDatos(true)"/>}
+  <section class="lista-panel" aria-label="Lista de pedidos">
+    <div class="lista-cabecera">
+      <h2 class="text-nowrap">Lista de pedidos</h2>
+      <div class="d-flex align-items-center justify-content-end gap-2 flex-grow-1" style="min-width: 0">
+        <div class="buscador">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input
+            type="text"
+            [value]="busqueda()"
+            (input)="actualizarBusqueda($event)"
+            placeholder="Buscar por código, cliente o mesa..."
+            aria-label="Buscar por código, cliente o mesa"
+          />
+        </div>
+        <button type="button" class="btn-ver-pedido flex-shrink-0"
+          [disabled]="cargando() || entregando() !== null || confirmandoQr() !== null || cancelando() || pedidoACancelar() !== null"
+          (click)="cargarDatos()">
+          <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+          <span>{{ cargando() ? 'Actualizando…' : 'Actualizar' }}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="pestanas" role="tablist" aria-label="Filtrar pedidos por estado">
+      <button
+        type="button"
+        class="pestana"
+        role="tab"
+        *ngFor="let pestana of pestanas()"
+        [class.activo]="estadoSeleccionado() === pestana.id"
+        [attr.aria-selected]="estadoSeleccionado() === pestana.id"
+        (click)="cambiarPestana(pestana.id)"
+      >
+        <span>{{ pestana.nombre }}</span>
+        <span class="pestana-cantidad">({{ pestana.cantidad }})</span>
+      </button>
+    </div>
+
+    <div class="mensaje-error" *ngIf="error()" aria-live="polite">
+      No se pudieron cargar los pedidos.
+    </div>
+
+    @if (errorEntrega()) { <div class="mensaje-error" role="alert">{{ errorEntrega() }}</div> }
+    @if (errorQr()) { <div class="mensaje-error" role="alert">{{ errorQr() }}</div> }
+
+    <div class="mensaje-exito" *ngIf="mensajeExito()" aria-live="polite">
+      {{ mensajeExito() }}
+    </div>
+
+    <div class="seguimiento-cargando" *ngIf="cargando()" aria-live="polite">
+      Cargando pedidos...
+    </div>
+
+    <ng-container *ngIf="!cargando()">
+      <p class="scroll-hint" *ngIf="pedidosPaginados().length > 0">
+        <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
+        Desliza la tabla para ver todas las columnas
+      </p>
+
+      <div class="tabla-wrapper">
+        <table class="tabla-pedidos">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Fecha y hora</th>
+              <th>Cliente</th>
+              <th>
+                <span class="th-mesa">
+                  <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i>
+                  Mesa
+                </span>
+              </th>
+              <th>Estado</th>
+              <th class="total">Total</th>
+              <th class="acciones">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of pedidosPaginados()">
+              <td class="codigo">{{ formatearCodigo(item.pedido.idpedido) }}</td>
+              <td class="fecha" data-label="Fecha y hora">
+                {{ formatearFecha(item.pedido.fecha) }}
+              </td>
+              <td class="cliente" data-label="Cliente">{{ clienteTexto(item.pedido) }}</td>
+              <td class="mesa" data-label="Mesa">{{ mesaTexto(item.pedido) }}</td>
+              <td class="estado" data-label="Estado">
+                <span class="estado-pedido" [ngClass]="claseEstado(item.estado)">
+                  {{ estadoTexto(item.estado) }}
+                </span>
+                @if(pausados().includes(item.pedido.idpedido)){<span class="d-block text-danger small mt-1">Cancelación solicitada</span>}
+              </td>
+              <td class="total" data-label="Total">{{ formatearPrecio(item.total) }}</td>
+              <td class="acciones">
+                <div class="d-flex flex-column gap-2 align-items-stretch">
+                @if (puedeEntregar(item.pedido)) {
+                  <button type="button" class="btn-ver-pedido btn-entregar bg-success text-white"
+                    [disabled]="entregando() !== null || confirmandoQr() !== null || cancelando() || pedidoACancelar() !== null"
+                    (click)="confirmarEntrega(item.pedido)">
+                    <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                    {{ entregando() === item.pedido.idpedido ? 'Confirmando…' : 'Confirmar entrega' }}
+                  </button>
+                }
+                @if (puedeCancelar(item.pedido)) {
+                  <button type="button" class="btn-ver-pedido btn-cancelar-qr"
+                    (click)="abrirConfirmacionCancelacion(item.pedido, confirmarCancelacionModal)">{{ esSolicitudQr(item.pedido) ? 'Cancelar solicitud' : 'Cancelar pedido' }}</button>
+                }
+                @if (puedeConfirmarQr(item.pedido)) {
+                  <button type="button" class="btn-ver-pedido btn-confirmar-qr"
+                    [disabled]="entregando() !== null || confirmandoQr() !== null || cancelando() || pedidoACancelar() !== null" (click)="confirmarSolicitudQr(item.pedido)">
+                    {{ confirmandoQr() === item.pedido.idpedido ? 'Confirmando…' : 'Aceptar y enviar a Cocina' }}
+                  </button>
+                }
+                <button
+                  type="button"
+                  class="btn-ver-pedido"
+                  (click)="verPedido(item.pedido, detallePedidoModal)"
+                >
+                  <i class="bi bi-eye" aria-hidden="true"></i>
+                  <span>Ver pedido</span>
+                </button>
+                </div>
+              </td>
+            </tr>
+
+            <tr *ngIf="pedidosPaginados().length === 0" class="fila-vacia">
+              <td colspan="7" class="tabla-vacia">
+                No se encontraron pedidos que coincidan con la búsqueda.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <nav class="paginacion" *ngIf="totalPaginas() > 1" aria-label="Paginación de pedidos">
+        <button
+          type="button"
+          class="pagina-flecha"
+          [disabled]="paginaActual() === 1"
+          (click)="paginaAnterior()"
+          aria-label="Página anterior"
+        >
+          <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        </button>
+
+        <ng-container *ngFor="let pagina of paginas()">
+          <span class="pagina-puntos" *ngIf="pagina === null" aria-hidden="true">…</span>
+          <button
+            type="button"
+            class="pagina"
+            *ngIf="pagina !== null"
+            [class.activo]="paginaActual() === pagina"
+            [attr.aria-current]="paginaActual() === pagina ? 'page' : null"
+            [attr.aria-label]="'Ir a la página ' + pagina"
+            (click)="irPagina(pagina)"
+          >
+            {{ pagina }}
+          </button>
+        </ng-container>
+
+        <button
+          type="button"
+          class="pagina-flecha"
+          [disabled]="paginaActual() === totalPaginas()"
+          (click)="paginaSiguiente()"
+          aria-label="Página siguiente"
+        >
+          <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </button>
+      </nav>
+    </ng-container>
+  </section>
+</main>
+
+<ng-template #detallePedidoModal let-modal>
+  <div class="consulta-pedido">
+    <header class="consulta-cabecera">
+      <div>
+        <span class="consulta-etiqueta">Pedido</span>
+        <h2 id="consulta-pedido-titulo">{{ formatearCodigo(pedidoSeleccionado()?.idpedido ?? 0) }}</h2>
+      </div>
+      <button
+        type="button"
+        class="consulta-cerrar"
+        aria-label="Cerrar detalle del pedido"
+        (click)="modal.dismiss()"
+      >
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <div class="consulta-cuerpo modal-body" *ngIf="pedidoSeleccionado() as pedido">
+      <div class="consulta-datos" aria-label="Datos del pedido">
+        <div>
+          <span>Fecha y hora</span>
+          <strong>{{ formatearFecha(pedido.fecha) }}</strong>
+        </div>
+        <div>
+          <span>Cliente</span>
+          <strong>{{ clienteTexto(pedido) }}</strong>
+        </div>
+        <div>
+          <span>Mesa</span>
+          <strong>{{ mesaTexto(pedido) }}</strong>
+        </div>
+        <div>
+          <span>Estado</span>
+          <strong>
+            <span class="estado-pedido" [ngClass]="claseEstado(estadoNormalizado(pedido))">
+              {{ estadoTexto(estadoNormalizado(pedido)) }}
+            </span>
+          </strong>
+        </div>
+        <div>
+          <span>Mesero a cargo</span>
+          <strong>{{ pedido.mesero?.usuario?.nombre || 'Sin registrar' }}</strong>
+        </div>
+        <div>
+          <span>Cocinero a cargo</span>
+          <strong>{{ pedido.cocinero?.usuario?.nombre || 'Sin registrar' }}</strong>
+        </div>
+      </div>
+
+      <h3 id="consulta-productos-titulo" class="consulta-subtitulo">Productos del pedido</h3>
+      <div class="consulta-tabla-wrapper">
+        <table class="consulta-tabla consulta-productos" aria-labelledby="consulta-productos-titulo">
+          <thead>
+            <tr>
+              <th>Cantidad</th>
+              <th>Producto</th>
+              <th>Precio unitario</th>
+              <th>Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let detalle of pedido.detalles || []">
+              <td>{{ detalle.cantidad }}</td>
+              <td>{{ detalle.producto?.nombre || 'Producto' }}</td>
+              <td>{{ formatearPrecio(detalle.precioUnitario) }}</td>
+              <td>{{ formatearPrecio(detalle.cantidad * detalle.precioUnitario) }}</td>
+            </tr>
+            <tr *ngIf="(pedido.detalles || []).length === 0">
+              <td colspan="4" class="tabla-vacia">Sin detalles registrados.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="consulta-total">
+        <span>Total del pedido</span>
+        <strong>{{ formatearPrecio(calcularTotal(pedido)) }}</strong>
+      </div>
+
+      @if (esSolicitudQr(pedido)) {
+        <p class="consulta-nota">Solicitud QR pendiente de confirmación del mesero o administrador.</p>
+        @if (pedido.detalles.at(0)?.observacion; as nota) { <p><strong>Nota:</strong> {{ nota }}</p> }
+      }
+      <section *ngIf="!esSolicitudQr(pedido)" class="consulta-historial" aria-labelledby="historial-pedido-titulo">
+        <h3 id="historial-pedido-titulo" class="consulta-subtitulo">Historial del pedido</h3>
+        @if (cargandoHistorial()) {
+          <p role="status">Cargando historial…</p>
+        } @else if (errorHistorial()) {
+          <p role="alert">No se pudo cargar el historial. Vuelve a abrir el detalle.</p>
+        } @else if (!historial().length) {
+          <p>Sin movimientos registrados.</p>
+        } @else {
+          <div class="consulta-tabla-wrapper">
+            <table class="consulta-tabla" aria-labelledby="historial-pedido-titulo">
+              <thead>
+                <tr><th>Estado</th><th>Fecha y hora</th><th>Realizado por</th></tr>
+              </thead>
+              <tbody>
+                @for (movimiento of historial(); track movimiento.idpedidoestado) {
+                  <tr>
+                    <td>
+                      <span class="estado-pedido" [ngClass]="claseEstado(movimiento.estado.nombre)">
+                        {{ estadoTexto(movimiento.estado.nombre) }}
+                      </span>
+                    </td>
+                    <td>{{ formatearFecha(movimiento.fecha) }}</td>
+                    <td>{{ movimiento.usuario?.nombre || 'Sin registrar' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+
+      <p class="consulta-nota" *ngIf="puedeCancelar(pedido)">La cancelación conserva los datos y el historial del pedido.</p>
+
+      @if (errorEntrega()) { <p class="mensaje-error" role="alert">{{ errorEntrega() }}</p> }
+      <div class="consulta-acciones">
+        @if (puedeEntregar(pedido)) {
+          <button type="button" class="btn-cerrar-consulta btn-entregar bg-success text-white"
+            [disabled]="entregando() !== null || confirmandoQr() !== null || cancelando() || pedidoACancelar() !== null"
+            (click)="confirmarEntrega(pedido)">
+            {{ entregando() === pedido.idpedido ? 'Confirmando…' : 'Confirmar entrega' }}
+          </button>
+        }
+        @if (puedeConfirmarQr(pedido)) {
+          <button type="button" class="btn-cerrar-consulta btn-confirmar-qr"
+            [disabled]="entregando() !== null || confirmandoQr() !== null || cancelando() || pedidoACancelar() !== null" (click)="confirmarSolicitudQr(pedido)">
+            {{ confirmandoQr() === pedido.idpedido ? 'Confirmando…' : 'Aceptar y enviar a Cocina' }}
+          </button>
+        }
+        <button
+          type="button"
+          class="btn-cancelar-consulta"
+          *ngIf="puedeCancelar(pedido)"
+          (click)="abrirConfirmacionCancelacion(pedido, confirmarCancelacionModal)"
+        >
+          <i class="bi bi-x-circle" aria-hidden="true"></i>
+          <span>{{ esSolicitudQr(pedido) ? 'Cancelar solicitud' : 'Cancelar pedido' }}</span>
+        </button>
+        <button type="button" class="btn-cerrar-consulta" (click)="modal.dismiss()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #confirmarCancelacionModal let-modal>
+  <div class="overflow-hidden rounded-3 bg-white">
+    <header class="consulta-cabecera cancelar-cabecera text-white">
+      <div>
+        <span class="consulta-etiqueta text-white">Pedido</span>
+        <h2 class="text-white">Cancelar pedido</h2>
+      </div>
+      <button
+        type="button"
+        class="consulta-cerrar bg-transparent text-white"
+        aria-label="Cerrar confirmación"
+        [disabled]="cancelando()"
+        (click)="modal.dismiss('no')"
+      >
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <div class="p-4 text-center cancelar-cuerpo">
+      <p class="fw-semibold mb-2">¿Seguro que deseas cancelar el pedido?</p>
+      <strong class="d-block mb-2 fs-5">
+        {{ formatearCodigo(pedidoACancelar()?.idpedido ?? 0) }}
+      </strong>
+      <p class="consulta-nota">
+        Los pedidos sin preparar se cancelan al confirmar. Si ya avanzaron, se solicita autorización al administrador. Los pedidos pagados no se pueden cancelar. Se conserva el historial.
+      </p>
+
+      <div class="text-start">
+        <label for="motivo-cancelacion" class="form-label">Motivo de la cancelación *</label>
+        <textarea id="motivo-cancelacion" class="form-control mb-3" rows="3" maxlength="500" [value]="motivoCancelacion()" (input)="motivoCancelacion.set($any($event.target).value)" placeholder="Ejemplo: el cliente se retiró por demora" [disabled]="cancelando()" required></textarea>
+        <label for="foto-cancelacion" class="form-label">Foto de evidencia (opcional)</label>
+        <input id="foto-cancelacion" type="file" class="form-control" accept="image/jpeg,image/png" [disabled]="cancelando()" (change)="seleccionarFoto($event)">
+        <p class="small mt-2">JPG o PNG, hasta 5 MB. Puedes adjuntar una foto de lo preparado.</p>
+      </div>
+      <div class="mensaje-error" *ngIf="errorCancelacion()" aria-live="polite">
+        {{ errorCancelacion() }}
+      </div>
+    </div>
+
+    <div class="consulta-acciones mt-0 px-4 pb-4 cancelar-acciones">
+      <button
+        type="button"
+        class="btn btn-sm btn-outline-secondary flex-fill"
+        [disabled]="cancelando()"
+        (click)="modal.dismiss('no')"
+      >
+        No, volver
+      </button>
+      <button
+        type="button"
+        class="btn btn-sm btn-danger flex-fill"
+        [disabled]="cancelando() || !motivoCancelacion().trim()"
+        (click)="confirmarCancelacion()"
+      >
+        {{ cancelando() ? 'Guardando…' : 'Confirmar solicitud' }}
+      </button>
+    </div>
+  </div>
+</ng-template>
+

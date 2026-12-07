@@ -1,0 +1,87 @@
+<div class="modal-header" tabindex="-1" ngbAutofocus>
+  <h2 class="modal-title" id="detalleProductoTitle">
+    {{ producto ? 'Editar producto' : 'Agregar producto' }}
+  </h2>
+  <button type="button" class="modal-close" aria-label="Cerrar" (click)="cancelar()">
+    <i class="bi bi-x-lg"></i>
+  </button>
+</div>
+
+<div class="modal-body">
+  <form (submit)="$event.preventDefault(); guardar()">
+    <div class="modal-grid">
+      <div class="preview-card">
+        <input #archivoFoto type="file" accept="image/jpeg,image/png" hidden
+          (change)="seleccionarFoto($event)" />
+        <button type="button" class="preview-imagen" [disabled]="guardando()"
+          [attr.aria-label]="vistaFoto() || producto?.urlimg ? 'Cambiar foto del producto' : 'Subir foto del producto'"
+          (click)="archivoFoto.click()">
+          @if (vistaFoto() || producto?.urlimg; as imagen) {
+            <img [src]="imagen" alt="" />
+          } @else {
+            <i class="bi bi-image" aria-hidden="true"></i>
+            <span>Subir foto</span>
+          }
+        </button>
+        <div class="preview-info" aria-hidden="true">
+          <h3 id="vista-nombre">Nombre del producto</h3>
+          <p id="vista-precio">S/0.00</p>
+          <span id="vista-categoria">Categoría</span>
+        </div>
+      </div>
+
+      <div class="modal-campos">
+        <div class="campo">
+          <label for="tnombreproducto" class="form-label">Nombre del Producto</label>
+          <input id="tnombreproducto" type="text" class="form-control" autocomplete="off" />
+        </div>
+
+        <div class="campo">
+          <label for="tdescripcionproducto" class="form-label">Descripción</label>
+          <textarea id="tdescripcionproducto" class="form-control" rows="2"></textarea>
+        </div>
+
+        <div class="campo">
+          <label for="tprecioproducto" class="form-label">Precio(S/)</label>
+          <input
+            id="tprecioproducto"
+            type="number"
+            class="form-control"
+            min="0.01"
+            step="0.01"
+            placeholder="S/0.00"
+          />
+        </div>
+
+        <div class="campo">
+          <label for="tcategoriaproducto" class="form-label">Categoría</label>
+          <select id="tcategoriaproducto" class="form-select">
+            <option value="">Seleccione una categoría...</option>
+            <option *ngFor="let categoria of categorias" [value]="categoria.idcategoria">
+              {{ categoria.nombre }}
+            </option>
+          </select>
+        </div>
+
+        <div class="campo disponibilidad">
+          <span class="form-label">Disponibilidad</span>
+          <label class="switch-disponible" for="tdisponibleproducto">
+            <input id="tdisponibleproducto" type="checkbox" checked />
+            <span class="switch-pista" aria-hidden="true">
+              <span class="switch-bola"></span>
+            </span>
+            <span class="switch-texto" id="texto-disponibilidad">Disponible</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="mensaje-modal-error" *ngIf="errorFoto()" role="alert">{{ errorFoto() }}</div>
+    <div class="mensaje-modal-error" *ngIf="error()" role="alert">{{ error() }}</div>
+
+    <div class="modal-acciones">
+      <button type="button" class="btn-cancelar" (click)="cancelar()">Cancelar</button>
+      <button type="submit" class="btn-guardar" [disabled]="guardando() || !!errorFoto()">Guardar Producto</button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,160 @@
+<header class="page-header cabecera-cafe">
+  <div class="header-copy">
+    <h1>PRODUCTOS</h1>
+    <p>Gestiona la disponibilidad del catálogo interno.</p>
+  </div>
+</header>
+
+<div class="productos-layout">
+  <section class="catalogo">
+    <div class="mensaje-error" *ngIf="error()">
+      No se pudieron cargar todos los datos del catálogo.
+    </div>
+
+    <div class="filtros-row">
+      <button
+        type="button"
+        class="filtro"
+        [class.activo]="categoriaSeleccionada() === filtro.id"
+        [attr.aria-pressed]="categoriaSeleccionada() === filtro.id"
+        (click)="seleccionarCategoria(filtro.id)"
+        *ngFor="let filtro of filtros()"
+      >
+        <i class="bi" [ngClass]="filtro.icono"></i>
+        <span>{{ filtro.nombre }}</span>
+      </button>
+    </div>
+
+    <div class="acciones-row">
+      <div class="buscador">
+        <i class="bi bi-search"></i>
+        <input
+          type="text"
+          [value]="busqueda()"
+          (input)="actualizarBusqueda($event)"
+          placeholder="Buscar producto por nombre"
+          aria-label="Buscar producto por nombre"
+        />
+      </div>
+
+      <button type="button" class="btn-nuevo" *ngIf="esAdministrador()" (click)="abrirModalNuevoProducto()">
+        <i class="bi bi-plus-lg"></i>
+        <span>Nuevo producto</span>
+      </button>
+    </div>
+
+    <div class="mensaje-error" *ngIf="errorDisponibilidad()" aria-live="polite">
+      {{ errorDisponibilidad() }}
+    </div>
+
+    <div class="productos-grid" *ngIf="productosFiltrados().length > 0">
+      <article class="producto-card" *ngFor="let producto of productosFiltrados()">
+        <div class="producto-imagen">
+          <span class="producto-imagen-marcador" aria-hidden="true">
+            <i class="bi bi-image"></i>
+          </span>
+          @if (producto.urlimg; as rutaImagen) {
+            <img class="foto-producto" [src]="rutaImagen" alt="" loading="lazy"
+              (error)="foto.hidden = true" #foto />
+          }
+
+          <div class="producto-acciones" *ngIf="esAdministrador()">
+            <button
+              type="button"
+              class="producto-accion producto-accion-editar"
+              title="Editar producto"
+              [attr.aria-label]="'Editar ' + producto.nombre"
+              (click)="abrirModalEditarProducto(producto)"
+            >
+              <i class="bi bi-pencil" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="producto-info">
+          <h3 class="producto-nombre">{{ producto.nombre }}</h3>
+          <p class="producto-categoria">{{ producto.categoria?.nombre }}</p>
+          <p class="producto-precio">{{ formatearPrecio(producto.precio) }}</p>
+
+          <div class="producto-estado">
+            <button
+              type="button"
+              class="switch-visual" *ngIf="esAdministrador()"
+              [class.activo]="producto.disponible === true"
+              [attr.aria-pressed]="producto.disponible === true"
+              [attr.aria-label]="
+                'Marcar ' +
+                producto.nombre +
+                ' como ' +
+                (producto.disponible === true ? 'no disponible' : 'disponible')
+              "
+              [disabled]="estaActualizando(producto.idproducto)"
+              (click)="cambiarDisponibilidad(producto)"
+            >
+              <span class="switch-knob"></span>
+            </button>
+            <span class="estado-texto" [class.disponible]="producto.disponible === true">
+              {{ producto.disponible === true ? 'Disponible' : 'No disponible' }}
+            </span>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div
+      class="mensaje-vacio"
+      *ngIf="productosFiltrados().length === 0 && !error()"
+      aria-live="polite"
+    >
+      No se encontraron productos que coincidan con la búsqueda.
+    </div>
+  </section>
+
+  <aside class="resumen-panel">
+    <h2>Resumen de productos</h2>
+
+    <div class="estadistica estadistica-verde">
+      <span class="estadistica-icono">
+        <i class="bi bi-box-seam"></i>
+      </span>
+      <span class="estadistica-texto">Productos disponibles</span>
+      <strong class="estadistica-valor">{{ productosDisponibles() }}</strong>
+    </div>
+
+    <div class="estadistica estadistica-roja">
+      <span class="estadistica-icono">
+        <i class="bi bi-box"></i>
+      </span>
+      <span class="estadistica-texto">Productos no disponibles</span>
+      <strong class="estadistica-valor">{{ productosNoDisponibles() }}</strong>
+    </div>
+
+    <div class="estadistica estadistica-mostaza">
+      <span class="estadistica-icono">
+        <i class="bi bi-tag"></i>
+      </span>
+      <span class="estadistica-texto">Total de productos</span>
+      <strong class="estadistica-valor">{{ totalProductos() }}</strong>
+    </div>
+
+    <div class="estadistica estadistica-gris">
+      <span class="estadistica-icono">
+        <i class="bi bi-list-ul"></i>
+      </span>
+      <span class="estadistica-texto">Categorías</span>
+      <strong class="estadistica-valor">{{ totalCategorias() }}</strong>
+    </div>
+
+    <h3>Productos por categoría</h3>
+
+    <div class="categoria-resumen" *ngFor="let categoria of resumenCategorias()">
+      <span class="categoria-resumen-nombre">
+        <i class="bi" [ngClass]="categoria.icono"></i>
+        {{ categoria.nombre }}
+      </span>
+      <span class="categoria-resumen-valor">{{ categoria.cantidad }}</span>
+    </div>
+  </aside>
+</div>
+
+

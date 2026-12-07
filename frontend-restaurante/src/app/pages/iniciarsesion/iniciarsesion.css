@@ -1,0 +1,398 @@
+.login-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 16px;
+  background: var(--rest-sidebar, #614a39) url('/assets/fondo-cuentas2.png') center / cover no-repeat;
+}
+
+.login-card {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: 45.85% 54.15%;
+  width: min(100%, calc((100vh - 34px) * 1.4178));
+  aspect-ratio: 862 / 608;
+  overflow: hidden;
+  border-radius: clamp(16px, 3vh, 28px);
+  background: #ffffff;
+
+  --login-logo-ancho: 26.72cqw;
+  --login-logo-alto: 17.81cqw;
+  --login-logo-margen: 6.05cqw;
+  --login-titulo: 2.78cqw;
+  --login-subtitulo: 1.5cqw;
+  --login-texto: 1.5cqw;
+  --login-pequeno: 1.28cqw;
+  --login-form-ancho: 32.83cqw;
+  --login-campo-alto: 4.4cqw;
+  --login-radio: 0.7cqw;
+  --login-gap-campos: 2.09cqw;
+  --login-gap-opciones: 2.09cqw;
+  --login-gap-boton: 1.28cqw;
+  --login-gap-pie: 5.2cqw;
+}
+
+.login-visual {
+  position: relative;
+  background:
+    radial-gradient(circle at 28% 20%, rgba(255, 255, 255, 0.12), transparent 52%),
+    linear-gradient(152deg, #8a6a52 0%, #6e5340 48%, #4a382a 100%);
+}
+
+.login-visual-media {
+  position: absolute;
+  inset: 0;
+  background-image: url('/assets/login-cafe.png');
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.login-panel {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  background: #ffffff;
+}
+
+.login-contenido {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: var(--login-form-ancho);
+  text-align: center;
+}
+
+.login-marca {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-bottom: var(--login-logo-margen);
+}
+
+.login-logo {
+  display: block;
+  width: var(--login-logo-ancho);
+  height: var(--login-logo-alto);
+  background-color: var(--rest-sidebar, #614a39);
+  -webkit-mask: url('/assets/logo-gestion-restaurante.png') center / contain no-repeat;
+  mask: url('/assets/logo-gestion-restaurante.png') center / contain no-repeat;
+}
+
+.login-titulo {
+  margin: 0;
+  color: #1f1f1f;
+  font-size: var(--login-titulo);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.login-subtitulo {
+  margin: 0.55cqw 0 0;
+  color: #4d4d4d;
+  font-size: var(--login-subtitulo);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.login-formulario {
+  width: 100%;
+  margin-top: 2cqw;
+}
+
+.login-campo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--login-campo-alto);
+  border: 1px solid #dfe0e1;
+  border-radius: var(--login-radio);
+  background: #ffffff;
+}
+
+.login-campo + .login-campo {
+  margin-top: var(--login-gap-campos);
+}
+
+.login-campo:focus-within {
+  border-color: var(--rest-sidebar, #614a39);
+  box-shadow: 0 0 0 0.25cqw rgba(97, 74, 57, 0.13);
+}
+
+.login-campo-icono {
+  position: absolute;
+  top: 50%;
+  left: 1.3cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #1f1f1f;
+  font-size: 1.5cqw;
+  line-height: 1;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.login-campo input {
+  width: 100%;
+  height: 100%;
+  padding: 0 1.2cqw 0 4.3cqw;
+  border: 0;
+  border-radius: inherit;
+  outline: none;
+  background: transparent;
+  color: #1f1f1f;
+  font-family: inherit;
+  font-size: var(--login-texto);
+  line-height: 1.2;
+}
+
+.login-campo input::placeholder {
+  color: #6f6f6f;
+  opacity: 1;
+}
+
+.login-opciones {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1cqw;
+  width: 100%;
+  margin-top: var(--login-gap-opciones);
+}
+
+.login-recordarme {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75cqw;
+  color: #1f1f1f;
+  font-size: var(--login-pequeno);
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.login-recordarme input {
+  width: 1.2cqw;
+  height: 1.2cqw;
+  min-width: 1.2cqw;
+  margin: 0;
+  accent-color: #1f1f1f;
+  cursor: pointer;
+}
+
+.login-enlace {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #1f1f1f;
+  font-family: inherit;
+  font-size: var(--login-pequeno);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.login-enlace:hover {
+  text-decoration: underline;
+}
+
+.login-boton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7cqw;
+  width: 100%;
+  height: var(--login-campo-alto);
+  margin-top: var(--login-gap-boton);
+  padding: 0 1.2cqw;
+  border: 0;
+  border-radius: var(--login-radio);
+  background: var(--rest-sidebar, #614a39);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 1.62cqw;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.login-boton:hover {
+  background: #513d2f;
+}
+
+.login-boton .bi {
+  font-size: 1.55cqw;
+}
+
+.login-pie {
+  display: flex;
+  align-items: center;
+  width: 27.3cqw;
+  margin: var(--login-gap-pie) 0 0;
+  color: #8f7c6d;
+  font-size: 1.22cqw;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.login-pie::before,
+.login-pie::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #ded7d1;
+}
+
+.login-pie span {
+  padding: 0 0.7cqw;
+  white-space: nowrap;
+}
+
+.login-enlace:focus-visible,
+.login-boton:focus-visible,
+.login-recordarme input:focus-visible {
+  outline: 2px solid var(--rest-sidebar, #614a39);
+  outline-offset: 2px;
+}
+
+.login-aviso {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 32px);
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #3f3228;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  color: #ffffff;
+  font-size: 0.85rem;
+  line-height: 1.3;
+  text-align: left;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+@media (max-width: 900px) {
+  .login-card {
+    grid-template-columns: 1fr;
+    width: min(100%, 460px);
+    aspect-ratio: auto;
+    border-radius: 20px;
+
+    --login-logo-ancho: 190px;
+    --login-logo-alto: 126px;
+    --login-logo-margen: 24px;
+    --login-titulo: 1.6rem;
+    --login-subtitulo: 0.9rem;
+    --login-texto: 0.92rem;
+    --login-pequeno: 0.8rem;
+    --login-form-ancho: 100%;
+    --login-campo-alto: 46px;
+    --login-radio: 8px;
+    --login-gap-campos: 14px;
+    --login-gap-opciones: 16px;
+    --login-gap-boton: 14px;
+    --login-gap-pie: 32px;
+  }
+
+  .login-page {
+    align-items: flex-start;
+    align-items: safe center;
+  }
+
+  .login-visual {
+    height: 132px;
+  }
+
+  .login-contenido {
+    padding: 24px 24px 28px;
+  }
+
+  .login-campo-icono {
+    left: 14px;
+    font-size: 1.05rem;
+  }
+
+  .login-campo input {
+    padding: 0 14px 0 46px;
+  }
+
+  .login-recordarme {
+    gap: 8px;
+  }
+
+  .login-recordarme input {
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+  }
+
+  .login-subtitulo {
+    margin-top: 6px;
+  }
+
+  .login-formulario {
+    margin-top: 20px;
+  }
+
+  .login-boton {
+    gap: 8px;
+    font-size: 0.95rem;
+  }
+
+  .login-boton .bi {
+    font-size: 1rem;
+  }
+
+  .login-pie {
+    width: 100%;
+    font-size: 0.72rem;
+  }
+
+  .login-aviso {
+    bottom: 14px;
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .login-page {
+    padding: 10px;
+  }
+
+  .login-card {
+    border-radius: 16px;
+
+    --login-logo-ancho: 160px;
+    --login-logo-alto: 106px;
+    --login-logo-margen: 18px;
+    --login-gap-pie: 26px;
+  }
+
+  .login-visual {
+    height: 106px;
+  }
+
+  .login-contenido {
+    padding: 20px 16px 24px;
+  }
+
+  .login-opciones {
+    gap: 8px;
+  }
+
+  .login-enlace,
+  .login-recordarme {
+    font-size: 0.76rem;
+  }
+}

@@ -1,0 +1,37 @@
+<main class="recuperar">
+  <section class="panel" aria-labelledby="titulo-recuperacion">
+    <span class="logo-recuperacion" role="img" aria-label="Gestión Restaurante"></span>
+    <h1 id="titulo-recuperacion" class="h4 mb-3">
+      {{ verificacion ? 'Verificar correo' : token ? 'Nueva contraseña' : '¿Olvidaste tu contraseña?' }}
+    </h1>
+    @if (terminado()) {
+      <p role="status">{{ mensaje() }}</p>
+    } @else {
+      <form (submit)="enviar($event, login.value, clave.value, repetir.value)">
+        <fieldset [disabled]="trabajando()">
+          <div [hidden]="!!token || !!verificacion">
+            <label for="recuperar-usuario">Nombre de usuario</label>
+            <input #login id="recuperar-usuario" class="form-control mb-3" autocomplete="username"
+              maxlength="45" [required]="!token && !verificacion" />
+          </div>
+          <div [hidden]="!token || !!verificacion">
+            <label for="recuperar-clave">Nueva contraseña</label>
+            <input #clave id="recuperar-clave" type="password" class="form-control mb-3"
+              autocomplete="new-password" maxlength="72" [required]="!!token && !verificacion" />
+            <label for="recuperar-repetir">Confirmar contraseña</label>
+            <input #repetir id="recuperar-repetir" type="password" class="form-control mb-3"
+              autocomplete="new-password" maxlength="72" [required]="!!token && !verificacion" />
+          </div>
+          <button type="submit" class="btn btn-restaurante w-100">
+            {{ trabajando() ? 'Procesando…' : verificacion ? 'Confirmar correo' : token ? 'Guardar contraseña' : 'Enviar enlace' }}
+          </button>
+        </fieldset>
+      </form>
+    }
+    @if (error()) { <p class="text-danger mt-3" role="alert">{{ error() }}</p> }
+    <a routerLink="/login" class="btn btn-volver w-100 mt-3">
+      <i class="bi bi-box-arrow-in-left" aria-hidden="true"></i>
+      Volver al inicio de sesión
+    </a>
+  </section>
+</main>

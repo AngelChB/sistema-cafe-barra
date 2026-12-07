@@ -1,0 +1,131 @@
+<div class="carta">
+  <header class="cabecera">
+    <img class="logo-sobre-oscuro" src="/assets/logo-gestion-restaurante.png" alt="Gestión Restaurante" />
+    @if (carta(); as menu) { <span class="mesa">Mesa {{ menu.mesa }}</span> }
+  </header>
+
+  @if (carta(); as menu) {
+    <nav class="mis-pedidos-acceso" aria-label="Pedidos de esta mesa">
+      <a [routerLink]="['/carta', menu.mesa, 'mis-pedidos']"><i class="bi bi-receipt" aria-hidden="true"></i> Mis pedidos</a>
+    </nav>
+  }
+  @if (cargando()) {
+    <p class="aviso" role="status">Cargando carta…</p>
+  } @else if (error()) {
+    <p class="aviso" role="alert">{{ error() }}</p>
+  } @else if (paso() === 'carta') {
+    <h1>Carta de Gestión Restaurante</h1>
+    @if (errorEnvio()) { <p class="error" role="alert">{{ errorEnvio() }}</p> }
+    <div class="categorias" role="group" aria-label="Categorías">
+      <button type="button" [attr.aria-pressed]="categoria() === null" (click)="categoria.set(null)">Todos</button>
+      @for (grupo of categorias(); track grupo.idcategoria) {
+        <button type="button" [attr.aria-pressed]="categoria() === grupo.idcategoria"
+          (click)="categoria.set(grupo.idcategoria)">{{ grupo.nombre }}</button>
+      }
+    </div>
+    <label class="buscar" for="buscar-producto">Buscar producto</label>
+    <input id="buscar-producto" type="search" placeholder="Escribe el nombre"
+      [value]="busqueda()" (input)="busqueda.set($any($event.target).value)" />
+    <ul class="productos catalogo">
+      @for (producto of visibles(); track producto.idproducto) {
+        <li>
+          <button type="button" class="tarjeta-producto"
+            [attr.aria-pressed]="(cantidades()[producto.idproducto] ?? 0) > 0"
+            (click)="alternarSeleccion(producto.idproducto)">
+            <span class="foto">
+              @if (producto.urlimg; as ruta) {
+                <img [src]="ruta" alt="" loading="lazy" #imagen (error)="imagen.hidden = true" />
+              }
+            </span>
+            <span class="producto">
+              <strong>{{ producto.nombre }}</strong>
+              <span>{{ producto.precio | currency:'PEN':'S/ ' }}</span>
+            </span>
+            @if (cantidades()[producto.idproducto]) {
+              <i class="bi bi-check-circle-fill seleccion-marca" aria-hidden="true"></i>
+            }
+          </button>
+        </li>
+      } @empty {
+        <li>No hay productos para esta búsqueda.</li>
+      }
+    </ul>
+    @if (articulos()) {
+      <footer class="acciones">
+        <button type="button" class="principal" [disabled]="revisandoCuenta()" (click)="revisar()">
+          Revisar pedido ({{ articulos() }}) · {{ total() | currency:'PEN':'S/ ' }}
+        </button>
+      </footer>
+    }
+  } @else if (paso() === 'revision') {
+    <button type="button" class="volver volver-carta" [disabled]="enviando()" (click)="irA('carta')">
+      <i class="bi bi-arrow-left" aria-hidden="true"></i><span>Seguir eligiendo</span>
+    </button>
+    <h1>Revisar pedido</h1>
+    <ul class="productos">
+      @for (linea of seleccion(); track linea.producto.idproducto) {
+        <li>
+          <span class="foto">
+            @if (linea.producto.urlimg; as ruta) {
+              <img [src]="ruta" alt="" loading="lazy" #miniatura (error)="miniatura.hidden = true" />
+            }
+          </span>
+          <div class="producto">
+            <strong>{{ linea.producto.nombre }}</strong>
+            <span>{{ linea.producto.precio * linea.cantidad | currency:'PEN':'S/ ' }}</span>
+          </div>
+          <button type="button" class="cantidad" [attr.aria-label]="'Quitar una unidad de ' + linea.producto.nombre"
+            [disabled]="enviando()" (click)="cambiarCantidad(linea.producto.idproducto, -1)">−</button>
+          <span>{{ linea.cantidad }}</span>
+          <button type="button" class="cantidad" [attr.aria-label]="'Agregar una unidad de ' + linea.producto.nombre"
+            [disabled]="enviando()" (click)="cambiarCantidad(linea.producto.idproducto, 1)">+</button>
+        </li>
+      } @empty {
+        <li>Vuelve a la carta para agregar productos.</li>
+      }
+    </ul>
+    <form [formGroup]="cliente" (ngSubmit)="confirmar()">
+      <fieldset [disabled]="enviando()">
+      @if (clienteRegistrado()) {
+        <p class="cuenta-registrada" role="status">Este pedido se agregará a la cuenta de tu mesa.</p>
+      } @else {
+      <p class="datos-primera-visita">Registra los datos una sola vez para abrir la cuenta de la mesa.</p>
+      <label for="dni-cliente">DNI</label>
+      <input id="dni-cliente" formControlName="dni" inputmode="numeric" maxlength="8"
+        aria-describedby="consulta-dni-aviso" required />
+      @if (cliente.controls.dni.touched && cliente.controls.dni.invalid) {
+        <small class="error">El DNI debe tener 8 dígitos.</small>
+      }
+      <p id="consulta-dni-aviso" role="status" aria-live="polite">
+        {{ buscandoDni() ? 'Consultando DNI…' : avisoDni() }}
+      </p>
+      <label for="nombre-cliente">Nombre y apellidos</label>
+      <input id="nombre-cliente" formControlName="nombre" autocomplete="name" maxlength="45"
+        [readOnly]="buscandoDni()" required />
+      @if (cliente.controls.nombre.touched && cliente.controls.nombre.invalid) {
+        <small class="error">Ingresa tu nombre (máximo 45 caracteres).</small>
+      }
+      }
+      <label for="notas-pedido">Notas del pedido (opcional)</label>
+      <textarea id="notas-pedido" formControlName="notas" rows="3" maxlength="255"></textarea>
+      <p class="total">Total de este pedido <strong>{{ total() | currency:'PEN':'S/ ' }}</strong></p>
+      @if (errorEnvio()) { <p class="error" role="alert">{{ errorEnvio() }}</p> }
+      <button class="principal" type="submit" [disabled]="!articulos() || enviando() || buscandoDni()">Enviar pedido</button>
+      </fieldset>
+    </form>
+  } @else {
+    <section class="resumen">
+      <h1>Solicitud enviada</h1>
+      <p>Código del pedido <strong>{{ codigo() }}</strong></p>
+      <p>{{ articulos() }} artículos · {{ total() | currency:'PEN':'S/ ' }}</p>
+
+      <p>Tu solicitud fue enviada al mesero y se sumó a la cuenta de esta mesa.</p>
+      <p>Los datos del cliente quedan registrados hasta cerrar la cuenta.</p>
+      <a class="principal enlace-seguimiento" [routerLink]="enlaceSeguimiento()">Ver estado de mi pedido</a>
+      <small>El seguimiento está disponible en este mismo navegador.</small>
+      <a class="volver mis-pedidos-resumen" [routerLink]="['/carta', carta()?.mesa, 'mis-pedidos']">Ver mis pedidos</a>
+      <button type="button" class="volver" (click)="seguirPidiendo()">Seguir pidiendo</button>
+    </section>
+  }
+</div>
+

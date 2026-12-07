@@ -1,0 +1,44 @@
+<main class="seguimiento-cliente">
+  <header class="cabecera-qr">
+    <img class="logo-sobre-oscuro" src="/assets/logo-gestion-restaurante.png" alt="Gestión Restaurante" />
+    @if (mesa(); as numero) { <span>Mesa {{ numero }}</span> }
+  </header>
+  <section class="contenido">
+    <h1>Mis pedidos</h1>
+    <p class="ayuda">Pedidos enviados desde este navegador para esta mesa durante tu sesión.</p>
+    @if (cargando()) { <p role="status">Consultando tus pedidos…</p> }
+    @if (error()) { <p class="error-seguimiento" role="alert">{{ error() }}</p> }
+    @for (pedido of pedidos(); track pedido.idpedido) {
+      <article class="pedido-propio" [attr.aria-label]="'Pedido ' + codigo(pedido.idpedido)">
+        <div class="pedido-cabecera">
+          <h2>{{ codigo(pedido.idpedido) }}</h2>
+          <strong class="estado-pedido">{{ nombreEstado(pedido.estado) }}</strong>
+        </div>
+        <p class="ayuda">{{ pedido.fecha | date:'dd/MM/yyyy HH:mm' }}</p>
+        <ul class="lineas-pedido">
+          @for (linea of pedido.productos; track $index) {
+            <li><span>{{ linea.cantidad }} × {{ linea.nombre }}</span>
+              <strong>{{ linea.cantidad * linea.precioUnitario | currency:'PEN':'S/ ' }}</strong></li>
+          }
+        </ul>
+        <p class="total-pedido"><span>Total</span><strong>{{ pedido.total | currency:'PEN':'S/ ' }}</strong></p>
+        @if (pedido.estado.trim().toUpperCase() === 'ENTREGADO') {
+        <a class="ver-estado" [routerLink]="['/carta',pedido.mesa,'pedido',pedido.idpedido,'pagar']">Pagar con Izipay →</a>
+      }
+      <a class="ver-estado" [routerLink]="['/carta', pedido.mesa, 'pedido', pedido.idpedido]">Ver estado del pedido →</a>
+      </article>
+    } @empty {
+      @if (!cargando() && !error()) {
+        <p class="sin-pedidos">Todavía no hay pedidos de esta mesa en tu sesión. Si enviaste uno desde otro navegador o antes de cerrar tu sesión, consulta al mesero.</p>
+      }
+    }
+    @if (actualizado()) {
+      <p class="ayuda">{{ error() ? 'Última información recibida: ' : 'Última actualización: ' }}{{ actualizado() }}</p>
+    }
+    @if (mesa(); as numero) {
+      <button type="button" class="actualizar" (click)="actualizar()" [disabled]="cargando()">Actualizar mis pedidos</button>
+      <a class="volver-carta" [routerLink]="['/carta', numero]" (click)="nuevoPedido()">Seguir pidiendo</a>
+    }
+    <p class="ayuda">Los pedidos nuevos serán revisados por el mesero antes de pasar a cocina. Esta lista se actualiza cada 10 segundos.</p>
+  </section>
+</main>

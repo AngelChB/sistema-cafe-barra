@@ -1,0 +1,253 @@
+:root {
+  --rest-sidebar: #614a39;
+  --rest-sidebar-activo: #3f3228;
+  --rest-primario: #4d3c2f;
+  --rest-fondo: #f5f2ed;
+  --rest-cabecera: #f7f4ef;
+  --rest-superficie: #ffffff;
+  --rest-filtro: #d0d4db;
+  --rest-estadistica: #eaeaea;
+  --rest-verde: #488c63;
+  --rest-verde-fondo: #c3dfb8;
+  --rest-rojo: #d63538;
+  --rest-rojo-fondo: #ecb7c8;
+  --rest-mostaza: #a98d26;
+  --rest-mostaza-fondo: #dfd8b8;
+  --rest-gris: #888686;
+  --rest-gris-fondo: #c0bdbd;
+  --rest-texto: #1f1f1f;
+  --rest-texto-suave: #737373;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+html:has(app-principalproducto) {
+  scrollbar-gutter: stable;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--rest-fondo);
+  color: var(--rest-texto);
+  font-family:
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body.menu-abierto {
+  overflow: hidden;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.restaurante-producto-backdrop {
+  left: 185px;
+  width: calc(100% - 185px);
+}
+
+.restaurante-producto-backdrop.show {
+  opacity: 0.85;
+}
+
+.restaurante-producto-modal {
+  left: 185px;
+  width: calc(100% - 185px);
+}
+
+.restaurante-producto-modal .modal-dialog {
+  width: calc(100% - 36px);
+  max-width: 434px;
+  margin: 28px auto;
+}
+
+.restaurante-producto-modal .modal-content {
+  overflow: hidden;
+  border: 0;
+  border-radius: 8px;
+  background: #f5f3f3;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+.restaurante-pedido-registro-backdrop {
+  left: 185px;
+  width: calc(100% - 185px);
+}
+
+.restaurante-pedido-registro-backdrop.show {
+  opacity: 0.85;
+}
+
+.restaurante-pedido-registro-modal {
+  left: 185px;
+  width: calc(100% - 185px);
+}
+
+.restaurante-pedido-registro-modal .modal-dialog {
+  width: calc(100% - 36px);
+  max-width: 440px;
+  margin: 1.75rem auto;
+}
+
+.restaurante-pedido-registro-modal .modal-content {
+  overflow: hidden;
+  border: 0;
+  border-radius: 8px;
+  background: #f5f3f3;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+@media (max-width: 900px) {
+  .restaurante-producto-backdrop {
+    left: 82px;
+    width: calc(100% - 82px);
+  }
+
+  .restaurante-producto-modal {
+    left: 82px;
+    width: calc(100% - 82px);
+  }
+
+  .restaurante-pedido-registro-backdrop {
+    left: 82px;
+    width: calc(100% - 82px);
+  }
+
+  .restaurante-pedido-registro-modal {
+    left: 82px;
+    width: calc(100% - 82px);
+  }
+}
+
+@media (max-width: 767px) {
+  .restaurante-producto-backdrop,
+  .restaurante-pedido-registro-backdrop {
+    left: 0;
+    width: 100%;
+  }
+
+  .restaurante-producto-modal,
+  .restaurante-pedido-registro-modal {
+    left: 0;
+    width: 100%;
+  }
+
+  .restaurante-producto-modal .modal-dialog,
+  .restaurante-pedido-registro-modal .modal-dialog {
+    width: calc(100% - 16px);
+    max-width: none;
+    margin: 8px auto;
+  }
+
+  .modal .modal-content {
+    max-height: calc(100dvh - 16px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .modal .modal-content .form-control,
+  .modal .modal-content .form-select {
+    height: 44px;
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: 0.95rem;
+  }
+
+  .modal .modal-content textarea.form-control {
+    height: auto;
+    min-height: 88px;
+  }
+
+  .modal .modal-content .btn {
+    min-height: 44px;
+    font-size: 0.85rem;
+  }
+}
+
+@media print {
+  /* Sin margen de página, el navegador no agrega su URL ni sus encabezados. */
+  @page { margin: 0; }
+
+  body:has(.dialogo-comprobante[open]) :is(.topbar, .sidebar, .menu-backdrop, app-avisos-qr),
+  app-principalcobranza:has(.dialogo-comprobante[open]) > :not(.dialogo-comprobante),
+  .dialogo-comprobante[open] > :not(.comprobante-impreso) {
+    display: none !important;
+  }
+
+  html:has(.dialogo-comprobante[open]),
+  body:has(.dialogo-comprobante[open]),
+  body:has(.dialogo-comprobante[open]) :is(app-root, .app-shell, .app-content, app-principalcobranza) {
+    display: block !important;
+    position: static !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: #fff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body:has(.dialogo-comprobante[open]) .dialogo-comprobante[open] {
+    display: block !important;
+    position: static !important;
+    inset: auto !important;
+    width: min(100%, 110mm) !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 10mm 0 10mm max(0px, calc((100vw - 110mm) / 2)) !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  .dialogo-comprobante[open] .comprobante-impreso { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .dialogo-comprobante[open] :is(.comprobante-cabecera, .datos-comprobante, tr, .comprobante-total, .comprobante-pie) { break-inside: avoid; }
+  .dialogo-comprobante[open] .tabla-comprobante { overflow: visible; }
+  .dialogo-comprobante::backdrop { display: none !important; }
+}
+
+.cabecera-cafe {
+  background: var(--rest-cabecera) url('/assets/cabecera-cafe.jpg') center / cover no-repeat;
+}
+
+@media (max-width: 700px) {
+  .cabecera-cafe {
+    background-image: none;
+  }
+}
+
+/* Logo legible en las cabeceras y el menú de fondo oscuro. */
+.logo-sobre-oscuro {
+  filter: brightness(0) invert(1);
+}

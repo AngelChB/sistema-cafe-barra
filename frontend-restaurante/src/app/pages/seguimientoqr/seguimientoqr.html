@@ -1,0 +1,45 @@
+<main class="seguimiento-cliente">
+  <header class="cabecera-qr">
+    <img class="logo-sobre-oscuro" src="/assets/logo-gestion-restaurante.png" alt="Gestión Restaurante" />
+    @if (numeroMesa(); as mesa) { <span>Mesa {{ mesa }}</span> }
+  </header>
+  <section class="contenido">
+    <h1>Estado de mi pedido</h1>
+    @if (cargando()) { <p role="status">Consultando estado…</p> }
+    @if (error()) { <p class="error-seguimiento" role="alert">{{ error() }}</p> }
+    @if (pedido()) {
+      <p class="codigo-pedido">Pedido <strong>{{ codigo() }}</strong></p>
+      <section class="estado-actual" [class.cancelado]="cancelado()" role="status" aria-live="polite" aria-atomic="true">
+        <i class="bi" [class.bi-x-circle]="cancelado()" [class.bi-check-circle]="terminado() && !cancelado()"
+          [class.bi-clock]="!terminado()" aria-hidden="true"></i>
+        <h2>{{ cancelado() ? 'Pedido cancelado' : etapaActual()?.nombre ?? 'Estado por verificar' }}</h2>
+        <p>{{ cancelado() ? 'Tu pedido fue cancelado. Consulta al mesero si necesitas ayuda.' : etapaActual()?.mensaje ?? 'Consulta al mesero para conocer el estado de tu pedido.' }}</p>
+      </section>
+      @if (!cancelado() && indice() >= 0) {
+        <ol class="etapas" aria-label="Etapas del pedido">
+          @for (etapa of etapas; track etapa.codigo; let i = $index) {
+            <li [class.completa]="i < indice()" [class.actual]="i === indice()" [attr.aria-current]="i === indice() ? 'step' : null">
+              <span class="marca-etapa" aria-hidden="true">{{ i < indice() ? '✓' : i + 1 }}</span>
+              <span>{{ etapa.nombre }} @if (i === indice()) { <small>Estado actual</small> }</span>
+            </li>
+          }
+        </ol>
+      }
+      @if (estado() === 'ENTREGADO') {
+        <a class="volver-carta" [routerLink]="['/carta',numeroMesa(),'pedido',pedido()!.idpedido,'pagar']">Pagar cuenta de la mesa con Izipay →</a>
+      }
+      <p class="ayuda">{{ error() ? 'Última información recibida: ' : 'Última actualización: ' }}{{ actualizado() }}</p>
+      @if (!terminado() && !error()) { <p class="ayuda">Se actualiza automáticamente cada 10 segundos.</p> }
+    }
+    @if (!terminado() || error()) {
+      <button type="button" class="actualizar" [disabled]="cargando()" (click)="actualizar()">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Actualizar estado
+      </button>
+    }
+    @if (numeroMesa(); as mesa) {
+      <a class="volver-carta" [routerLink]="['/carta', mesa, 'mis-pedidos']">Ver mis pedidos</a>
+      <a class="volver-carta" [routerLink]="['/carta', mesa]" (click)="nuevoPedido()">Seguir pidiendo</a>
+    }
+    <p class="ayuda privacidad">Este seguimiento corresponde al pedido completo y está disponible en el navegador desde el que lo enviaste.</p>
+  </section>
+</main>

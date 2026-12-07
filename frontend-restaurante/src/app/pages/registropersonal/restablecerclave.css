@@ -1,0 +1,51 @@
+label {
+  display: block;
+  font-size: .9rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.cuentas {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.cuentas li, .acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.cuentas li {
+  padding: 10px 0;
+  border-bottom: 1px solid #ebe7e1;
+  overflow-wrap: anywhere;
+}
+
+.cuenta-seleccionada {
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.acciones {
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.boton-guardar {
+  background: var(--rest-primario);
+  color: #fff;
+}
+
+.boton-guardar:hover, .boton-guardar:focus-visible {
+  background: var(--rest-sidebar-activo);
+  color: #fff;
+}
+
+.ayuda {
+  color: var(--rest-texto-suave);
+  font-size: .875rem;
+}

@@ -1,0 +1,98 @@
+<section class="registro">
+  <article class="panel" aria-labelledby="titulo-personal">
+    <h1 id="titulo-personal">{{ vista() === 'registro' ? 'Crear cuenta de personal' : vista() === 'clave' ? 'Restablecer contraseña' : 'Correo de recuperación' }}</h1>
+    <div class="vistas-personal" role="group" aria-label="Opciones de Personal">
+      <button type="button" class="btn btn-outline-secondary" [attr.aria-pressed]="vista() === 'registro'"
+        [disabled]="guardando()" (click)="cambiarVista('registro')">Registrar personal</button>
+      <button type="button" class="btn btn-outline-secondary" [attr.aria-pressed]="vista() === 'clave'"
+        [disabled]="guardando()" (click)="cambiarVista('clave')">Restablecer contraseña</button>
+      <button type="button" class="btn btn-outline-secondary" [attr.aria-pressed]="vista() === 'correo'"
+        [disabled]="guardando()" (click)="cambiarVista('correo')">Correo de recuperación</button>
+    </div>
+
+    @if (vista() === 'clave') {
+      <app-restablecerclave />
+    } @else if (vista() === 'correo') {
+      <app-correopersonal />
+    } @else {
+      <p class="registro-descripcion">Registra al personal autorizado del sistema interno.</p>
+
+      @if (creado()) {
+        <p class="alert alert-success" role="status">Cuenta {{ creado() }} registrada correctamente.</p>
+      }
+
+      <form [formGroup]="formulario" (ngSubmit)="registrar()">
+        <fieldset [disabled]="guardando() || cargando() || !!errorRoles() || roles().length === 0">
+          <label for="personal-nombre">Nombres y apellidos</label>
+          <div class="campo-con-icono">
+            <i class="bi bi-person" aria-hidden="true"></i>
+            <input id="personal-nombre" class="form-control" formControlName="nombre" maxlength="45" autocomplete="off" required />
+          </div>
+
+          <label for="personal-login">Nombre de usuario</label>
+          <div class="campo-con-icono">
+            <i class="bi bi-person-badge" aria-hidden="true"></i>
+            <input id="personal-login" class="form-control" formControlName="login" maxlength="45" autocomplete="off"
+              aria-describedby="personal-login-ayuda" required />
+          </div>
+          <small id="personal-login-ayuda">De 4 a 45 caracteres. Usa letras, números, puntos, guiones o guiones bajos.</small>
+
+          <label for="personal-rol">Roles</label>
+          <select #selectorRol id="personal-rol" class="form-select"
+            (change)="agregarRol(selectorRol)">
+            <option value="">Agregar un rol</option>
+            @for (rol of roles(); track rol.idrol) {
+              <option [value]="rol.idrol" [disabled]="seleccion().includes(rol.idrol)">{{ rol.nombre }}</option>
+            }
+          </select>
+          @if (seleccion().length) {
+            <ul class="roles-asignados" aria-label="Roles seleccionados">
+              @for (rol of roles(); track rol.idrol) {
+                @if (seleccion().includes(rol.idrol)) {
+                  <li>
+                    <button type="button" class="rol" (click)="quitarRol(rol.idrol)"
+                      [attr.aria-label]="'Quitar rol ' + rol.nombre">
+                      {{ rol.nombre }} <span aria-hidden="true">&times;</span>
+                    </button>
+                  </li>
+                }
+              }
+            </ul>
+          }
+
+          <label for="personal-clave">Contraseña</label>
+          <div class="campo-con-icono">
+            <i class="bi bi-lock" aria-hidden="true"></i>
+            <input id="personal-clave" class="form-control" type="password" formControlName="clave" minlength="8"
+              maxlength="72" autocomplete="new-password" required />
+          </div>
+
+          <label for="personal-confirmacion">Confirmar contraseña</label>
+          <div class="campo-con-icono">
+            <i class="bi bi-lock" aria-hidden="true"></i>
+            <input id="personal-confirmacion" class="form-control" type="password" formControlName="confirmacion"
+              maxlength="72" autocomplete="new-password" required />
+          </div>
+
+          @if (error()) {
+            <p class="alert alert-danger mt-3" role="alert">{{ error() }}</p>
+          }
+
+          <button type="submit" class="boton-registro">
+            <i class="bi bi-person-plus" aria-hidden="true"></i>
+            {{ guardando() ? 'Registrando…' : 'Registrar personal' }}
+          </button>
+        </fieldset>
+      </form>
+
+      @if (cargando()) {
+        <p class="mt-3" role="status">Cargando roles…</p>
+      } @else if (errorRoles()) {
+        <p class="alert alert-danger mt-3" role="alert">{{ errorRoles() }}</p>
+        <button type="button" class="btn btn-outline-secondary" (click)="cargarRoles()">Reintentar</button>
+      } @else if (roles().length === 0) {
+        <p class="mt-3" role="status">No hay roles disponibles para asignar.</p>
+      }
+    }
+  </article>
+</section>

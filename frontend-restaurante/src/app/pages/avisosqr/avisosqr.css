@@ -1,0 +1,11 @@
+:host { position: fixed; top: 16px; right: 18px; z-index: 1030; max-width: calc(100vw - 28px); }
+.avisos-qr { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.contador-qr { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid #d7c9bb; border-radius: 24px; background: #fff; color: #503e30; box-shadow: 0 2px 8px #00000017; text-decoration: none; font-size: .85rem; }
+.contador-qr strong { min-width: 24px; padding: 2px 6px; border-radius: 20px; background: #644b38; color: white; text-align: center; }
+.contador-qr.sin-conexion strong { background: #716a64; }
+.aviso-qr { position: relative; width: 325px; max-width: calc(100vw - 28px); padding: 18px 35px 16px 18px; border: 1px solid #dac4a9; border-left: 4px solid #a77335; border-radius: 10px; background: #fffcf7; color: #443326; box-shadow: 0 6px 24px #00000024; }
+.aviso-qr p { margin: 6px 0 12px; font-size: .85rem; }
+.cerrar-aviso { position: absolute; top: 5px; right: 5px; width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: #645346; }
+.ver-pedido { display: inline-flex; align-items: center; gap: 10px; font-size: .85rem; font-weight: 600; color: #66452d; }
+.contador-qr:focus-visible, .cerrar-aviso:focus-visible, .ver-pedido:focus-visible { outline: 2px solid #a77335; outline-offset: 3px; }
+@media(max-width: 767px) { :host { top: 66px; right: 12px; } .contador-qr { padding: 6px 10px; } }

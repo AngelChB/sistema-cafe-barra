@@ -1,0 +1,251 @@
+<header class="page-header cabecera-cafe">
+  <div class="header-copy">
+    <h1>COCINA</h1>
+    <p>Gestiona las comandas y su estado.</p>
+  </div>
+</header>
+
+<div class="cocina-layout">
+  <section class="panel-filtros" aria-label="Filtros de comandas">
+    <label class="campo-filtro">
+      <span class="filtro-etiqueta">Prioridad</span>
+      <span class="select-wrapper">
+        <select disabled aria-label="Prioridad">
+          <option>Todas</option>
+        </select>
+        <i class="bi bi-chevron-down" aria-hidden="true"></i>
+      </span>
+    </label>
+
+    <label class="campo-filtro">
+      <span class="filtro-etiqueta">Origen del pedido</span>
+      <span class="select-wrapper">
+        <select
+          [value]="tipoSeleccionado()"
+          (change)="seleccionarTipo($event)"
+          aria-label="Filtrar por origen del pedido"
+        >
+          <option value="">Todos</option>
+          <option value="QR">QR</option>
+          <option value="MESERO">MESERO</option>
+        </select>
+        <i class="bi bi-chevron-down" aria-hidden="true"></i>
+      </span>
+    </label>
+
+    <label class="campo-filtro">
+      <span class="filtro-etiqueta">Mesa</span>
+      <span class="select-wrapper">
+        <select
+          [value]="mesaSeleccionada()"
+          (change)="seleccionarMesa($event)"
+          aria-label="Filtrar por mesa"
+        >
+          <option value="0">Todas</option>
+          <option *ngFor="let mesa of mesasDisponibles()" [value]="mesa">Mesa {{ mesa }}</option>
+        </select>
+        <i class="bi bi-chevron-down" aria-hidden="true"></i>
+      </span>
+    </label>
+
+    <div class="campo-busqueda">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <input
+        type="text"
+        [value]="busqueda()"
+        (input)="actualizarBusqueda($event)"
+        placeholder="Buscar comanda, cliente o producto"
+        aria-label="Buscar comanda, cliente o producto"
+      />
+    </div>
+  </section>
+
+  <div class="mensaje-error" *ngIf="error()" aria-live="polite">
+    No se pudieron cargar las comandas.
+  </div>
+
+  <div class="mensaje-error" *ngIf="errorOperacion()" aria-live="polite">
+    {{ errorOperacion() }}
+  </div>
+
+  <div class="cocina-cargando" *ngIf="cargando()" aria-live="polite">Cargando comandas...</div>
+
+  <div class="tablero-cocina" *ngIf="!cargando()">
+    <section class="columna-cocina columna-nuevas" aria-label="Comandas nuevas">
+      <header class="columna-cabecera">
+        <span class="columna-icono">
+          <i class="bi bi-calendar3" aria-hidden="true"></i>
+        </span>
+        <strong class="columna-numero">{{ nuevas().length }}</strong>
+        <div class="columna-info">
+          <h2>NUEVAS</h2>
+          <p><span class="punto"></span>Nuevas comandas</p>
+        </div>
+        <span class="punto-esquina" aria-hidden="true"></span>
+      </header>
+
+      <div class="columna-cuerpo">
+        <article class="comanda-card" *ngFor="let pedido of nuevas()">
+          @if(pausados().includes(pedido.idpedido)){<p class="alert alert-warning" role="status">Cancelación solicitada. Detén la preparación y consulta con el administrador.</p>}
+          <div class="comanda-top">
+            <strong class="comanda-codigo">{{ formatearCodigo(pedido.idpedido) }}</strong>
+            <div class="comanda-meta">
+              <span class="pill" *ngIf="calcularTiempo(pedido.fecha) as tiempo">
+                {{ tiempo }}
+              </span>
+              <span class="pill">{{ mesaTexto(pedido) }}</span>
+            </div>
+          </div>
+
+          <p class="comanda-cliente" *ngIf="pedido.cliente?.nombre">
+            {{ pedido.cliente?.nombre }}
+          </p>
+
+          <ul class="comanda-items">
+            <li *ngFor="let detalle of pedido.detalles || []">
+              <span class="item-linea">
+                <span class="item-cantidad">{{ detalle.cantidad }}x</span>
+                <span class="item-nombre">
+                  {{ detalle.producto?.nombre || 'Producto' }}
+                </span>
+              </span>
+              <span class="item-observacion" *ngIf="detalle.observacion">
+                Obs: {{ detalle.observacion }}
+              </span>
+            </li>
+          </ul>
+
+          <button
+            type="button"
+            class="btn-comanda btn-aceptar"
+            [disabled]="pausados().includes(pedido.idpedido) || actualizando() !== null || idEstadoEnPreparacion() === null"
+            [attr.aria-busy]="actualizando() === pedido.idpedido"
+            (click)="aceptarComanda(pedido)"
+          >
+            {{ actualizando() === pedido.idpedido ? 'Aceptando...' : 'Aceptar' }}
+          </button>
+        </article>
+
+        <div class="columna-vacia" *ngIf="nuevas().length === 0">Sin comandas</div>
+      </div>
+    </section>
+
+    <section class="columna-cocina columna-preparacion" aria-label="Comandas en preparación">
+      <header class="columna-cabecera">
+        <span class="columna-icono">
+          <i class="bi bi-egg-fried" aria-hidden="true"></i>
+        </span>
+        <strong class="columna-numero">{{ enPreparacion().length }}</strong>
+        <div class="columna-info">
+          <h2>EN PREPARACIÓN</h2>
+          <p><span class="punto"></span>En preparación</p>
+        </div>
+        <span class="punto-esquina" aria-hidden="true"></span>
+      </header>
+
+      <div class="columna-cuerpo">
+        <article class="comanda-card" *ngFor="let pedido of enPreparacion()">
+          @if(pausados().includes(pedido.idpedido)){<p class="alert alert-warning" role="status">Cancelación solicitada. Detén la preparación y consulta con el administrador.</p>}
+          <div class="comanda-top">
+            <strong class="comanda-codigo">{{ formatearCodigo(pedido.idpedido) }}</strong>
+            <div class="comanda-meta">
+              <span class="pill" *ngIf="calcularTiempo(pedido.fecha) as tiempo">
+                {{ tiempo }}
+              </span>
+              <span class="pill">{{ mesaTexto(pedido) }}</span>
+            </div>
+          </div>
+
+          <p class="comanda-cliente" *ngIf="pedido.cliente?.nombre">
+            {{ pedido.cliente?.nombre }}
+          </p>
+
+          <ul class="comanda-items">
+            <li *ngFor="let detalle of pedido.detalles || []">
+              <span class="item-linea">
+                <span class="item-cantidad">{{ detalle.cantidad }}x</span>
+                <span class="item-nombre">
+                  {{ detalle.producto?.nombre || 'Producto' }}
+                </span>
+              </span>
+              <span class="item-observacion" *ngIf="detalle.observacion">
+                Obs: {{ detalle.observacion }}
+              </span>
+            </li>
+          </ul>
+
+          <button
+            type="button"
+            class="btn-comanda btn-listo"
+            [disabled]="pausados().includes(pedido.idpedido) || actualizando() !== null || idEstadoListo() === null"
+            [attr.aria-busy]="actualizando() === pedido.idpedido"
+            (click)="marcarListo(pedido)"
+          >
+            {{ actualizando() === pedido.idpedido ? 'Marcando...' : 'Marcar listo' }}
+          </button>
+        </article>
+
+        <div class="columna-vacia" *ngIf="enPreparacion().length === 0">Sin comandas</div>
+      </div>
+    </section>
+
+    <section class="columna-cocina columna-listas" aria-label="Comandas listas">
+      <header class="columna-cabecera">
+        <span class="columna-icono">
+          <i class="bi bi-bell-fill" aria-hidden="true"></i>
+        </span>
+        <strong class="columna-numero">{{ listas().length }}</strong>
+        <div class="columna-info">
+          <h2>LISTAS</h2>
+          <p><span class="punto"></span>Listo</p>
+        </div>
+        <span class="punto-esquina" aria-hidden="true"></span>
+      </header>
+
+      <div class="columna-cuerpo">
+        <article class="comanda-card" *ngFor="let pedido of listas()">
+          @if(pausados().includes(pedido.idpedido)){<p class="alert alert-warning" role="status">Cancelación solicitada. Detén la preparación y consulta con el administrador.</p>}
+          <div class="comanda-top">
+            <strong class="comanda-codigo">{{ formatearCodigo(pedido.idpedido) }}</strong>
+            <div class="comanda-meta">
+              <span class="pill" *ngIf="calcularTiempo(pedido.fecha) as tiempo">
+                {{ tiempo }}
+              </span>
+              <span class="pill">{{ mesaTexto(pedido) }}</span>
+            </div>
+          </div>
+
+          <p class="comanda-cliente" *ngIf="pedido.cliente?.nombre">
+            {{ pedido.cliente?.nombre }}
+          </p>
+
+          <ul class="comanda-items">
+            <li *ngFor="let detalle of pedido.detalles || []">
+              <span class="item-linea">
+                <span class="item-cantidad">{{ detalle.cantidad }}x</span>
+                <span class="item-nombre">
+                  {{ detalle.producto?.nombre || 'Producto' }}
+                </span>
+              </span>
+              <span class="item-observacion" *ngIf="detalle.observacion">
+                Obs: {{ detalle.observacion }}
+              </span>
+            </li>
+          </ul>
+
+          <button
+            type="button"
+            class="btn-comanda btn-envio"
+            [disabled]="pausados().includes(pedido.idpedido) || actualizando() !== null || idEstadoEnCamino() === null"
+            [attr.aria-busy]="actualizando() === pedido.idpedido"
+            (click)="marcarEnvio(pedido)"
+          >
+            {{ actualizando() === pedido.idpedido ? 'Marcando...' : 'Marcar envío' }}
+          </button>
+        </article>
+
+        <div class="columna-vacia" *ngIf="listas().length === 0">Sin comandas</div>
+      </div>
+    </section>
+  </div>
+</div>

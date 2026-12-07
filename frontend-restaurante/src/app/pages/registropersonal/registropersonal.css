@@ -1,0 +1,146 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.registro {
+  flex: 1;
+  padding: clamp(16px, 4vw, 42px);
+  background: var(--rest-sidebar) url('/assets/fondo-cuentas.png') center / cover no-repeat;
+}
+
+@media (max-width: 767px) {
+  :host {
+    min-height: calc(100dvh - 56px);
+  }
+}
+
+.panel {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: clamp(18px, 4vw, 32px);
+  border-radius: 12px;
+  background: var(--rest-superficie);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 10%);
+}
+
+.panel h1 {
+  margin-bottom: 18px;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.registro-descripcion {
+  margin: 0 0 8px;
+  text-align: center;
+  color: var(--rest-texto-suave);
+  font-size: .9rem;
+}
+
+.campo-con-icono {
+  position: relative;
+}
+
+.campo-con-icono i {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  color: var(--rest-primario);
+  pointer-events: none;
+}
+
+.campo-con-icono .form-control {
+  min-height: 42px;
+  padding-left: 36px;
+}
+
+label, legend {
+  font-size: .9rem;
+  font-weight: 600;
+}
+
+form > fieldset > label {
+  margin-top: 12px;
+  margin-bottom: 4px;
+}
+
+small {
+  display: block;
+  margin-top: 4px;
+  color: var(--rest-texto-suave);
+}
+
+.roles-asignados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rol {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border: 1px solid var(--rest-primario);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--rest-primario);
+  font-size: .875rem;
+}
+
+.boton-registro {
+  width: 100%;
+  margin-top: 18px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--rest-primario);
+  color: #fff;
+  font-weight: 600;
+}
+
+.boton-registro i {
+  margin-right: 5px;
+}
+
+.boton-registro:disabled {
+  opacity: .65;
+}
+
+.vistas-personal {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.vistas-personal .btn {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 8px 10px;
+  font-size: .875rem;
+  line-height: 1.25;
+}
+
+.verificar-correo {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+
+.aviso-correo {
+  margin: 0 0 16px;
+  text-align: center;
+}
+
+.vistas-personal [aria-pressed='true'] {
+  color: #fff;
+  background: var(--rest-primario);
+  border-color: var(--rest-primario);
+}

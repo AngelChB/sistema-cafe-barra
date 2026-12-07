@@ -1,0 +1,197 @@
+<header class="page-header cabecera-cafe">
+  <div class="header-copy">
+    <h1>PEDIDO</h1>
+    <p>Gestiona los pedidos internos.</p>
+  </div>
+</header>
+
+<div class="pedido-layout">
+  <section class="indicadores" aria-label="Resumen de pedidos">
+    <article class="indicador">
+      <span class="indicador-icono">
+        <i class="bi bi-clipboard-check" aria-hidden="true"></i>
+      </span>
+      <div class="indicador-texto">
+        <span>Pedidos del día</span>
+        <strong>{{ pedidosDelDia() }}</strong>
+      </div>
+    </article>
+
+    <article class="indicador">
+      <span class="indicador-icono">
+        <i class="bi bi-clock" aria-hidden="true"></i>
+      </span>
+      <div class="indicador-texto">
+        <span>Pendientes</span>
+        <strong>{{ pendientes() }}</strong>
+      </div>
+    </article>
+
+    <article class="indicador">
+      <span class="indicador-icono">
+        <i class="bi bi-check-circle" aria-hidden="true"></i>
+      </span>
+      <div class="indicador-texto">
+        <span>Listos</span>
+        <strong>{{ listos() }}</strong>
+      </div>
+    </article>
+
+    <article class="indicador">
+      <span class="indicador-icono">
+        <i class="bi bi-fire" aria-hidden="true"></i>
+      </span>
+      <div class="indicador-texto">
+        <span>En preparación</span>
+        <strong>{{ enPreparacion() }}</strong>
+      </div>
+    </article>
+  </section>
+
+  <div class="mensaje-error" *ngIf="error()" aria-live="polite">
+    No se pudieron cargar los datos de pedidos y productos.
+  </div>
+
+  <section class="estado-mesas" aria-labelledby="tituloMesas">
+    <div class="mesas-cabecera">
+      <div>
+        <h2 id="tituloMesas">Estado de las mesas</h2>
+        @if (!cargandoMesas() && !errorMesas()) {
+          <small>{{ libres() }} libres · {{ ocupadas() }} ocupadas</small>
+        }
+      </div>
+      <div class="mesas-acciones">
+        <button type="button" class="mesas-descargar" (click)="descargarQrMesas()" [disabled]="descargandoQr()">
+          <i class="bi bi-qr-code" aria-hidden="true"></i>
+          {{ descargandoQr() ? 'Generando PDF…' : 'Descargar QR de mesas' }}
+        </button>
+        <button type="button" class="mesas-actualizar" (click)="actualizarMesas()">
+          <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Actualizar
+        </button>
+      </div>
+    </div>
+    @if (errorQr()) { <p class="alert alert-warning" role="alert">{{ errorQr() }}</p> }
+    @if (avisoQr()) { <p class="alert alert-success" role="status">{{ avisoQr() }}</p> }
+    @if (cargandoMesas()) {
+      <p role="status">Consultando mesas…</p>
+    } @else if (errorMesas()) {
+      <p role="alert">No se pudo comprobar el estado de las mesas. Pulsa Actualizar.</p>
+    } @else {
+      <div class="mesas-grid" aria-live="polite">
+        @for (mesa of mesas(); track mesa.idmesa) {
+          <div class="mesa-estado" [class.ocupada]="mesa.estado === 'OCUPADA'">
+            <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i>
+            <strong>Mesa {{ mesa.numero }}</strong>
+            <span>{{ mesa.estado === 'OCUPADA' ? 'Ocupada' : 'Libre' }}</span>
+          </div>
+        } @empty {
+          <p>No hay mesas registradas.</p>
+        }
+      </div>
+      <small>Se actualiza cada 10 segundos. Una mesa se libera cuando todos sus pedidos están pagados o cancelados.</small>
+    }
+  </section>
+
+  <div class="filtros-row">
+    <button
+      type="button"
+      class="filtro"
+      [class.activo]="categoriaSeleccionada() === filtro.id"
+      (click)="seleccionarCategoria(filtro.id)"
+      *ngFor="let filtro of filtros()"
+    >
+      <i class="bi" [ngClass]="filtro.icono" aria-hidden="true"></i>
+      <span>{{ filtro.nombre }}</span>
+    </button>
+
+    <a class="btn-ver-pedidos" routerLink="/seguimiento">
+      <i class="bi bi-eye" aria-hidden="true"></i>
+      <span>Ver pedidos</span>
+    </a>
+  </div>
+
+  <div class="acciones-row">
+    <div class="buscador">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <input
+        type="text"
+        [value]="busqueda()"
+        (input)="actualizarBusqueda($event)"
+        placeholder="Buscar producto por nombre"
+        aria-label="Buscar producto por nombre"
+      />
+    </div>
+
+    <button
+      type="button"
+      class="btn-registrar"
+      [disabled]="!haySeleccion()"
+      [attr.aria-disabled]="!haySeleccion()"
+      [title]="haySeleccion() ? 'Registrar pedido' : 'Selecciona al menos un producto'"
+      (click)="abrirModalRegistro()"
+    >
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+      <span>Registrar pedido</span>
+    </button>
+  </div>
+
+  <div class="pedido-cargando" *ngIf="cargando()" aria-live="polite">
+    Cargando productos y pedidos...
+  </div>
+
+  <div class="productos-grid" *ngIf="!cargando() && productosFiltrados().length > 0">
+    <article
+      class="producto-pedido-card"
+      [class.seleccionado]="cantidadProducto(producto.idproducto) > 0"
+      *ngFor="let producto of productosFiltrados()"
+    >
+      <div class="producto-pedido-imagen">
+        <span class="producto-imagen-marcador" aria-hidden="true">
+          <i class="bi bi-image"></i>
+        </span>
+        @if (producto.urlimg; as rutaImagen) {
+          <img class="foto-producto" [src]="rutaImagen" alt="" loading="lazy"
+            (error)="foto.hidden = true" #foto />
+        }
+      </div>
+
+      <div class="producto-pedido-info">
+        <h3 class="producto-pedido-nombre">{{ producto.nombre }}</h3>
+        <p class="producto-pedido-categoria">{{ producto.categoria?.nombre }}</p>
+        <p class="producto-pedido-precio">{{ formatearPrecio(producto.precio) }}</p>
+
+        <div class="cantidad-control">
+          <button
+            type="button"
+            class="btn-cantidad"
+            [disabled]="cantidadProducto(producto.idproducto) === 0"
+            [attr.aria-label]="'Quitar una unidad de ' + producto.nombre"
+            (click)="disminuirCantidad(producto)"
+          >
+            <i class="bi bi-dash" aria-hidden="true"></i>
+          </button>
+          <span class="cantidad-valor" [attr.aria-label]="'Cantidad de ' + producto.nombre">
+            {{ cantidadProducto(producto.idproducto) }}
+          </span>
+          <button
+            type="button"
+            class="btn-cantidad"
+            [attr.aria-label]="'Agregar una unidad de ' + producto.nombre"
+            (click)="aumentarCantidad(producto)"
+          >
+            <i class="bi bi-plus" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <div
+    class="mensaje-vacio"
+    *ngIf="!cargando() && productosFiltrados().length === 0 && !error()"
+    aria-live="polite"
+  >
+    No se encontraron productos disponibles que coincidan con la búsqueda.
+  </div>
+</div>
+

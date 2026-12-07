@@ -1,0 +1,30 @@
+:host { display: block; min-height: 100dvh; background: #f5f0eb; color: #30271f; }
+.seguimiento-cliente { max-width: 560px; min-height: 100dvh; margin: auto; background: white; }
+.cabecera-qr { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; color: white; background: #594434; }
+.cabecera-qr img { width: 70px; height: 42px; object-fit: contain; }
+.cabecera-qr span { font-weight: 600; }
+.contenido { padding: 24px 20px; }
+h1 { margin: 0 0 10px; font-size: 1.5rem; font-weight: 750; }
+.codigo-pedido { color: #786451; }
+.estado-actual { margin: 22px 0; padding: 22px 16px; border: 1px solid #d8cbbd; border-radius: 14px; background: #faf6f0; text-align: center; }
+.estado-actual > .bi { display: block; margin-bottom: 8px; font-size: 2.2rem; color: #755337; }
+.estado-actual h2 { margin: 0 0 8px; font-size: 1.3rem; font-weight: 700; }
+.estado-actual p { margin: 0; }
+.estado-actual.cancelado { border-color: #e2b6ae; background: #fff3ef; color: #87352b; }
+.estado-actual.cancelado > .bi { color: #87352b; }
+.etapas { list-style: none; padding: 0; margin: 24px 0; }
+.etapas li { position: relative; display: flex; align-items: center; gap: 14px; min-height: 57px; color: #786d62; }
+.marca-etapa { z-index: 1; display: grid; place-items: center; flex: 0 0 30px; width: 30px; height: 30px; border-radius: 50%; border: 1px solid #d5c8ba; background: white; font-size: .85rem; }
+.etapas li:not(:last-child)::after { content: ''; position: absolute; left: 14px; top: 42px; width: 2px; height: 30px; background: #e7ddd2; }
+.etapas li.completa .marca-etapa { color: #29633f; background: #edf6ed; border-color: #86b18d; }
+.etapas li.actual { color: #4e3624; font-weight: 700; }
+.etapas li.actual .marca-etapa { color: white; background: #594434; border-color: #594434; }
+.etapas small { display: block; font-size: .75rem; font-weight: 400; }
+.actualizar, .volver-carta { display: block; width: 100%; padding: 11px; border: 1px solid #594434; border-radius: 999px; text-align: center; font: inherit; }
+.actualizar { margin-top: 16px; color: white; background: #594434; }
+.actualizar:disabled { opacity: .6; }
+.volver-carta { margin: 12px 0; color: #594434; text-decoration: none; }
+.ayuda { margin: 6px 0; color: #756658; font-size: .8rem; }
+.privacidad { margin-top: 20px; }
+.error-seguimiento { padding: 12px; border-radius: 8px; background: #fff1ec; color: #8b3429; }
+.actualizar:focus-visible, .volver-carta:focus-visible { outline: 2px solid #a77335; outline-offset: 3px; }

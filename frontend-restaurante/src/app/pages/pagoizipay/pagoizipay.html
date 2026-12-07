@@ -1,0 +1,82 @@
+<section class="pago-izipay" aria-labelledby="titulo-izipay">
+  <header>
+    <div><span class="etiqueta">PAGO EN LÍNEA</span><h2 id="titulo-izipay">Pagar con Izipay</h2></div>
+    @if (estado()?.sandbox) { <span class="pruebas">Modo de pruebas</span> }
+  </header>
+  @if (estado()?.sandbox) { <p class="aviso">Prueba sin dinero real. Usa únicamente los datos de prueba de Izipay.</p> }
+  @if (cargando()) { <p role="status">Consultando el pago…</p> }
+  @if (estado(); as datos) {
+    <p class="total">Total del pedido <strong>{{ datos.total | currency:'PEN':'S/ ':'1.2-2' }}</strong></p>
+    @if (datos.pago || datos.estado === 'PAGADO') {
+      <div class="aviso exito" role="status">El pedido ya está pagado. ¡Gracias!</div>
+    } @else if (!datos.disponible) {
+      <p class="aviso" role="status">El pago en línea todavía no está habilitado. Puedes pagar con el personal de Caja.</p>
+    } @else if (pendiente()) {
+      @if ((datos.efectivo ?? 0) > 0) {
+        <p class="aviso">Pago mixto en proceso: efectivo {{ datos.efectivo | currency:'PEN':'S/ ':'1.2-2' }} + Izipay {{ datos.montoIzipay | currency:'PEN':'S/ ':'1.2-2' }}. Vuelto: {{ datos.vuelto | currency:'PEN':'S/ ':'1.2-2' }}. No vuelvas a recibir el efectivo.</p>
+      }
+      <p class="aviso" role="status">Hay un pago en proceso. Espera la confirmación antes de volver a pagar.</p>
+      <button type="button" class="principal" [disabled]="trabajando()" (click)="verificar()">
+        {{ trabajando() ? 'Comprobando…' : 'Comprobar pago' }}
+      </button>
+      <p class="ayuda">Si retrocediste o cerraste Izipay, pulsa Comprobar pago. Cuando se confirme que el intento de prueba no registró una operación, podrás intentarlo otra vez. Si perdiste conexión, espera la verificación antes de pagar.</p>
+    } @else if (puedePagar()) {
+      @if ((datos.efectivo ?? 0) > 0 && ['RECHAZADO','ERROR'].includes(datos.estado)) {
+        <p class="aviso">El pago mixto anterior no se completó. Antes de cambiar de método, devuelve el efectivo reservado al cliente. Si reintentas el mismo reparto, reutiliza ese efectivo; no lo recibas dos veces.</p>
+      }
+      @if (mixto && mesa == null) {
+        <fieldset class="reparto-mixto" [disabled]="trabajando()">
+          <legend>Repartir el pago</legend>
+          <div class="campos">
+            <label>Parte en efectivo<input #parte type="text" inputmode="decimal" [value]="efectivo()" (input)="efectivo.set(parte.value); efectivoConfirmado.set(false)" placeholder="Ej. 10.00" /></label>
+            <label>Efectivo recibido<input #entregado type="text" inputmode="decimal" [value]="recibido()" (input)="recibido.set(entregado.value); efectivoConfirmado.set(false)" placeholder="Ej. 20.00" /></label>
+          </div>
+          @if (reparto(); as division) {
+            <p>Izipay cobrará <strong>{{ division.izipay | currency:'PEN':'S/ ':'1.2-2' }}</strong> · Vuelto: <strong>{{ division.vuelto | currency:'PEN':'S/ ':'1.2-2' }}</strong></p>
+            <label class="confirmar-efectivo"><input #confirmar type="checkbox" [checked]="efectivoConfirmado()" (change)="efectivoConfirmado.set(confirmar.checked)" /> Confirmo que recibí el efectivo indicado.</label>
+          } @else { <p class="ayuda">Ambas partes deben ser mayores que cero. El recibido debe cubrir la parte en efectivo.</p> }
+          <p class="ayuda">Conserva el efectivo hasta confirmar Izipay. Si no se completa el cobro y el cliente desiste, devuelve el efectivo.</p>
+        </fieldset>
+      }
+      @if (datos.estado === 'RECHAZADO') { <p class="aviso" role="status">Izipay no aprobó el intento anterior. Revisa tus datos antes de reintentar.</p> }
+      @if (datos.demo) {
+        <p class="ayuda">Elige tarjeta, QR o Yape dentro de Izipay. Esta demostración utiliza datos de facturación de prueba.</p>
+        <button type="button" class="principal" [disabled]="trabajando() || !mixtoValido()" (click)="pagar()">
+          {{ trabajando() ? 'Abriendo Izipay…' : 'Pagar con Izipay' }}
+        </button>
+      } @else {
+      <p class="ayuda">Completa únicamente los datos que faltan del titular. Los datos de tarjeta se ingresan en el formulario de Izipay.</p>
+      @if (reutilizados().length) {
+        <p class="ayuda">Reutilizamos los datos del cliente guardados en el pedido.
+          <button type="button" class="editar-datos" (click)="reutilizados.set([])">Revisar o cambiar</button>
+        </p>
+      }
+      <form [formGroup]="formulario" (ngSubmit)="pagar()">
+        <fieldset [disabled]="trabajando()">
+          <legend class="visually-hidden">Datos del titular del pago</legend>
+          <div class="campos">
+            <label>Nombres<input formControlName="firstName" autocomplete="given-name" minlength="2" maxlength="50" required /></label>
+            <label>Apellidos<input formControlName="lastName" autocomplete="family-name" minlength="2" maxlength="50" required /></label>
+            <label>Correo<input formControlName="email" type="email" autocomplete="email" maxlength="50" required /></label>
+            @if (!reutilizados().includes('phoneNumber')) {
+            <label>Teléfono<input formControlName="phoneNumber" type="tel" autocomplete="tel" inputmode="numeric" maxlength="15" required /></label>
+            }
+            @if (!reutilizados().includes('document')) {
+            <label>DNI del titular<input formControlName="document" inputmode="numeric" maxlength="8" required /></label>
+            }
+            <label>Dirección<input formControlName="street" autocomplete="street-address" minlength="5" maxlength="40" required /></label>
+            <label>Ciudad<input formControlName="city" autocomplete="address-level2" minlength="3" maxlength="25" required /></label>
+            <label>Departamento<input formControlName="state" autocomplete="address-level1" minlength="3" maxlength="25" required /></label>
+            <label>Código postal<input formControlName="postalCode" autocomplete="postal-code" inputmode="numeric" maxlength="5" required /></label>
+          </div>
+          @if (formulario.touched && formulario.invalid) { <p class="error" role="alert">Revisa todos los campos: DNI de 8 dígitos, teléfono de 7 a 15 y código postal de 5.</p> }
+          <button class="principal" type="submit" [disabled]="trabajando() || formulario.invalid || !mixtoValido()">
+            {{ trabajando() ? 'Abriendo Izipay…' : 'Continuar al pago seguro' }}
+          </button>
+        </fieldset>
+      </form>
+      }
+    } @else { <p class="aviso">La cuenta todavía no está lista para pagar. El mesero debe confirmar la entrega de todos sus pedidos.</p> }
+  }
+  @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+</section>

@@ -1,0 +1,487 @@
+:host {
+  display: block;
+  background: #f5f3f3;
+}
+
+.registro-pedido {
+  background: #f5f3f3;
+}
+
+.registro-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 55px;
+  padding: 0 18px;
+  background: #4d3c2f;
+  color: #ffffff;
+}
+
+.registro-cabecera h2 {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.registro-cerrar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.registro-cerrar:hover:not(:disabled) {
+  opacity: 0.8;
+}
+
+.registro-cerrar:disabled,
+.btn-cancelar-pedido:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.registro-cerrar:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.7);
+  outline-offset: 2px;
+}
+
+.btn-cancelar-pedido:focus-visible,
+.btn-confirmar-pedido:focus-visible {
+  outline: 2px solid rgba(77, 60, 47, 0.45);
+  outline-offset: 2px;
+}
+
+.registro-cuerpo {
+  max-height: calc(100vh - 150px);
+  padding: 14px 18px 15px;
+  overflow-y: auto;
+  background: #f5f3f3;
+}
+
+.registro-info h3,
+.registro-resumen h3 {
+  margin: 0 0 8px;
+  color: #3d3d3d;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.registro-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  color: #5d554e;
+  font-size: 0.58rem;
+  line-height: 1.2;
+}
+
+.registro-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.registro-meta .bi {
+  color: #6b5a4d;
+  font-size: 0.66rem;
+}
+
+.registro-meta strong {
+  color: #2f2a26;
+  font-weight: 700;
+}
+
+.registro-campos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px 10px;
+  margin-top: 12px;
+}
+
+.registro-campo {
+  min-width: 0;
+}
+
+.registro-campo-mesa,
+.registro-campo-telefono {
+  grid-column: 1 / -1;
+}
+
+.registro-campo > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 4px;
+  color: #4a4a4a;
+  font-size: 0.56rem;
+  line-height: 1.1;
+}
+
+.registro-campo > span .bi {
+  color: #6b5a4d;
+  font-size: 0.62rem;
+}
+
+.registro-campo input,
+.registro-campo select {
+  width: 100%;
+  height: 26px;
+  padding: 2px 8px;
+  border: 1px solid #e1dad2;
+  border-radius: 4px;
+  outline: none;
+  background: #f7f3ee;
+  color: #6f675f;
+  font-size: 0.6rem;
+  line-height: 1.1;
+}
+
+.registro-campo select {
+  padding-right: 22px;
+}
+
+.registro-campo input:disabled,
+.registro-campo select:disabled {
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+.registro-campo select:not(:disabled) {
+  color: #3b342e;
+  cursor: pointer;
+}
+
+.registro-campo input:not(:disabled) {
+  background: #ffffff;
+  color: #3b342e;
+  cursor: text;
+}
+
+.registro-campo input:not(:disabled):focus {
+  border-color: #b8a58f;
+  box-shadow: 0 0 0 2px rgba(77, 60, 47, 0.12);
+}
+
+.registro-campo input::placeholder {
+  color: #8a8178;
+  opacity: 1;
+}
+
+.registro-ayuda {
+  margin: 8px 0 0;
+  color: #6f675f;
+  font-size: 0.56rem;
+  line-height: 1.25;
+}
+
+.registro-resumen {
+  margin-top: 16px;
+}
+
+.registro-tabla-wrapper {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid #e7e0d7;
+  border-radius: 4px;
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(to right, #ffffff 30%, rgba(255, 255, 255, 0)),
+    linear-gradient(to left, #ffffff 30%, rgba(255, 255, 255, 0)),
+    radial-gradient(farthest-side at 0 50%, rgba(77, 60, 47, 0.22), rgba(77, 60, 47, 0)),
+    radial-gradient(farthest-side at 100% 50%, rgba(77, 60, 47, 0.22), rgba(77, 60, 47, 0));
+  background-attachment: local, local, scroll, scroll;
+  background-position:
+    left center,
+    right center,
+    left center,
+    right center;
+  background-repeat: no-repeat;
+  background-size:
+    40px 100%,
+    40px 100%,
+    14px 100%,
+    14px 100%;
+}
+
+.registro-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.58rem;
+}
+
+.registro-tabla thead th {
+  padding: 6px 7px;
+  border-bottom: 1px solid #e7e0d7;
+  background: #f4efe7;
+  color: #5d534a;
+  font-size: 0.48rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.registro-tabla tbody td {
+  padding: 6px 7px;
+  border-top: 1px solid #eee9e3;
+  color: #3b342e;
+  line-height: 1.2;
+}
+
+.registro-tabla tbody tr:first-child td {
+  border-top: 0;
+}
+
+.registro-tabla th:nth-child(3),
+.registro-tabla td:nth-child(3),
+.registro-tabla th:nth-child(4),
+.registro-tabla td:nth-child(4) {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.registro-vacio {
+  padding: 14px 8px !important;
+  color: #8a8178 !important;
+  font-size: 0.56rem;
+  text-align: center !important;
+}
+
+.registro-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #e2dbd2;
+  color: #2f2a26;
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.registro-total small {
+  margin-left: 4px;
+  color: #7c746c;
+  font-size: 0.52rem;
+  font-weight: 500;
+}
+
+.registro-total strong {
+  color: #c47a1a;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.registro-error {
+  margin: 12px 0 0;
+  padding: 7px 9px;
+  border-radius: 4px;
+  background: var(--rest-rojo-fondo);
+  color: #8a1f26;
+  font-size: 0.56rem;
+  line-height: 1.25;
+}
+
+.registro-acciones {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.btn-cancelar-pedido,
+.btn-confirmar-pedido {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 4px;
+  font-size: 0.58rem;
+  font-weight: 600;
+  line-height: 1.1;
+  cursor: pointer;
+}
+
+.btn-cancelar-pedido {
+  border: 1px solid #cbc5c2;
+  background: transparent;
+  color: #4d3c2f;
+}
+
+.btn-cancelar-pedido:hover {
+  background: #ffffff;
+}
+
+.btn-confirmar-pedido {
+  border: 0;
+  background: #4d3c2f;
+  color: #ffffff;
+}
+
+.btn-confirmar-pedido:not(:disabled):hover {
+  background: #3f3228;
+}
+
+.btn-confirmar-pedido:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.btn-confirmar-pedido[aria-busy='true'] {
+  cursor: wait;
+}
+
+.btn-confirmar-pedido .bi {
+  font-size: 0.66rem;
+}
+
+@media (max-width: 767px) {
+  .registro-cabecera {
+    min-height: 52px;
+    padding: 0 14px;
+  }
+
+  .registro-cabecera h2 {
+    font-size: 0.82rem;
+  }
+
+  .registro-cerrar {
+    width: 44px;
+    height: 44px;
+    margin-right: -10px;
+    font-size: 1.15rem;
+  }
+
+  .registro-cuerpo {
+    max-height: none;
+    padding: 12px 14px 16px;
+    overflow-y: visible;
+  }
+
+  .registro-info h3,
+  .registro-resumen h3 {
+    font-size: 0.64rem;
+  }
+
+  .registro-meta {
+    font-size: 0.66rem;
+  }
+
+  .registro-campos {
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .registro-campo > span {
+    margin-bottom: 5px;
+    font-size: 0.7rem;
+  }
+
+  .registro-campo input,
+  .registro-campo select {
+    height: 44px;
+    padding: 6px 10px;
+    font-size: 0.82rem;
+  }
+
+  .registro-ayuda {
+    font-size: 0.66rem;
+  }
+
+  .registro-resumen {
+    margin-top: 14px;
+  }
+
+  .registro-tabla-wrapper {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .registro-tabla {
+    min-width: 420px;
+    font-size: 0.7rem;
+  }
+
+  .registro-tabla thead th {
+    padding: 8px;
+    font-size: 0.56rem;
+  }
+
+  .registro-tabla tbody td {
+    padding: 8px;
+  }
+
+  .registro-vacio {
+    font-size: 0.68rem !important;
+  }
+
+  .registro-total {
+    font-size: 0.74rem;
+  }
+
+  .registro-total strong {
+    font-size: 0.9rem;
+  }
+
+  .registro-error {
+    font-size: 0.68rem;
+  }
+
+  .registro-acciones {
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .btn-cancelar-pedido,
+  .btn-confirmar-pedido {
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 0.74rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .registro-campos {
+    grid-template-columns: 1fr;
+  }
+
+  .registro-campo-mesa,
+  .registro-campo-telefono {
+    grid-column: auto;
+  }
+
+  .registro-acciones {
+    flex-direction: column;
+  }
+
+  .btn-cancelar-pedido,
+  .btn-confirmar-pedido {
+    width: 100%;
+    flex: none;
+  }
+}
