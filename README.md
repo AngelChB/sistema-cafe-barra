@@ -4,6 +4,62 @@
 
 Proyecto académico de una aplicación web para gestionar la atención de un restaurante: carta QR, pedidos desde el teléfono, cocina, seguimiento, caja y cobro de una cuenta por mesa.
 
+## Capturas del sistema
+
+Pantallas reales de una instalación de demostración con clientes y operaciones ficticias.
+
+### Gestión de productos
+
+Catálogo con categorías, precios, disponibilidad e imágenes de los productos.
+
+![Gestión de productos y resumen del catálogo](docs/capturas/02-productos.jpg)
+
+### De la carta al cobro
+
+| Carta QR | Una cuenta por mesa |
+| --- | --- |
+| ![Carta pública para seleccionar productos](docs/capturas/11-carta-qr.jpg) | ![Nuevo pedido vinculado a la cuenta de la mesa sin volver a ingresar el DNI](docs/capturas/12-cuenta-mesa.jpg) |
+| Catálogo público accesible desde el QR de cada mesa. | Los siguientes pedidos se agregan a la cuenta abierta. |
+
+| Pedidos y mesas | Cocina |
+| --- | --- |
+| ![Registro de pedidos y estado de las mesas](docs/capturas/03-pedidos.jpg) | ![Comandas nuevas, en preparación y listas](docs/capturas/04-cocina.jpg) |
+| Consulta de mesas ocupadas y registro de consumos. | Tablero de comandas organizado por etapa de preparación. |
+
+| Seguimiento | Cobranza |
+| --- | --- |
+| ![Seguimiento de pedidos con distintos estados](docs/capturas/05-seguimiento.jpg) | ![Cuenta pendiente de cobro por mesa](docs/capturas/06-cobranza.jpg) |
+| Confirmación de solicitudes QR y control del avance. | Consulta de cuentas por mesa y pagos registrados. |
+
+<details>
+<summary><strong>Ver más: acceso, caja, estadísticas, comprobante y personal</strong></summary>
+
+### Acceso por usuario
+
+![Inicio de sesión del personal](docs/capturas/01-acceso.jpg)
+
+### Caja y turnos
+
+![Control de turno, fondo inicial y efectivo esperado](docs/capturas/07-caja-turnos.jpg)
+
+### Estadísticas de ventas
+
+![Filtros de fechas y resumen de ventas](docs/capturas/08-estadisticas.jpg)
+
+![Gráficos de ventas, distribución del cobro y productos más vendidos](docs/capturas/13-graficos-ventas.jpg)
+
+### Comprobante interno
+
+El documento usa el logo del proyecto y datos ficticios; no tiene validez tributaria.
+
+![Comprobante interno de un pago de demostración](docs/capturas/09-comprobante.jpg)
+
+### Administración del personal
+
+![Formulario de registro de personal y asignación de roles](docs/capturas/10-personal.jpg)
+
+</details>
+
 ## Funcionalidades
 
 - **Carta QR:** catálogo con categorías, imágenes y selección de productos desde el teléfono.
