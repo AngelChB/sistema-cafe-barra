@@ -2,7 +2,7 @@
 
 # Sistema Café-Barra
 
-Proyecto académico de una aplicación web para gestionar la atención de un restaurante: carta QR, pedidos desde el teléfono, cocina, seguimiento, caja y cobro de una cuenta por mesa.
+Proyecto de una aplicación web para gestionar la atención de un restaurante: carta QR, pedidos desde el teléfono, cocina, seguimiento, caja y cobro de una cuenta por mesa.
 
 ## Capturas del sistema
 
